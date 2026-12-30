@@ -77,7 +77,7 @@ class RAGIndex:
         members = db.query(TeamMember).order_by(TeamMember.sort_order).all()
         if members:
             names = ", ".join(m.name for m in members)
-            t_text = f"TheCoreTech team members: {names}."
+            t_text = f"TheCoreTech team members: {names}. Mohit Karn portfolio: https://mohit-portfolio-kohl.vercel.app"
             chunks.append(KnowledgeChunk(source="/about", kind="team", title="Team", text=t_text, tf=Counter(tokenize(t_text))))
 
         for p in db.query(Project).order_by(Project.sort_order).all():

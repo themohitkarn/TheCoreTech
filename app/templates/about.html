@@ -16,7 +16,14 @@
   <div class="container">
     <div class="team-list">
       {% for m in team %}
-      <div class="team-name-item">{{ m.name }}</div>
+      <div class="team-name-item">
+        {{ m.name }}
+        {% if m.name == 'Mohit Karn' %}
+          <div style="margin-top:6px;">
+            <a href="https://mohit-portfolio-kohl.vercel.app" target="_blank" rel="noopener" style="font-size:0.9rem;font-weight:500;color:var(--grey-700);text-decoration:underline;">Portfolio</a>
+          </div>
+        {% endif %}
+      </div>
       {% endfor %}
     </div>
 

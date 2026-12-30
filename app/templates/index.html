@@ -97,9 +97,13 @@
     </div>
     {% else %}
     <div class="panel panel-grey">
-      <p style="color:var(--grey-700);max-width:620px;">
-        No stock images are shown in place of client work. To request examples relevant to your business, contact us on WhatsApp or by email.
+      <p style="color:var(--grey-700);max-width:620px;margin-bottom:18px;">
+        No stock images are shown in place of client work. To view live developer work or request examples relevant to your business, use the links below.
       </p>
+      <div class="hero-actions">
+        <a href="https://mohit-portfolio-kohl.vercel.app" target="_blank" rel="noopener" class="btn btn-sm">View Mohit Karn portfolio</a>
+        <a href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener" class="btn btn-outline-dark btn-sm">Message on WhatsApp</a>
+      </div>
     </div>
     {% endif %}
   </div>
@@ -160,7 +164,14 @@
 
     <div class="team-list">
       {% for m in team %}
-      <div class="team-name-item">{{ m.name }}</div>
+      <div class="team-name-item">
+        {{ m.name }}
+        {% if m.name == 'Mohit Karn' %}
+          <div style="margin-top:6px;">
+            <a href="https://mohit-portfolio-kohl.vercel.app" target="_blank" rel="noopener" style="font-size:0.9rem;font-weight:500;color:var(--grey-700);text-decoration:underline;">Portfolio</a>
+          </div>
+        {% endif %}
+      </div>
       {% endfor %}
     </div>
   </div>
