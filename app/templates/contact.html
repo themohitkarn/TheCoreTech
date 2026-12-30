@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <span class="mono" style="color:var(--accent-bright);">Contact</span>
+    <h1>Let’s talk about your <span class="serif-italic">next project</span>.</h1>
+    <p>Fill out the short form below — every inquiry is saved directly in our database and gets a personal reply within 24 hours.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid-2" style="grid-template-columns:1.35fr 0.65fr;align-items:start;">
+      <div class="card" style="padding:36px;">
+        <form id="contactForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="name">Your Name *</label>
+              <input class="input" id="name" name="name" type="text" placeholder="Rahul Sharma" required minlength="2">
+            </div>
+            <div class="field">
+              <label for="email">Email Address *</label>
+              <input class="input" id="email" name="email" type="email" placeholder="rahul@business.com" required>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="phone">Phone / WhatsApp</label>
+              <input class="input" id="phone" name="phone" type="tel" placeholder="+91 98XXXXXXXX">
+            </div>
+            <div class="field">
+              <label for="company">Company / Brand</label>
+              <input class="input" id="company" name="company" type="text" placeholder="Optional">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="service_type">What do you need? *</label>
+              <select class="input" id="service_type" name="service_type" required>
+                <option value="" disabled {% if not preselected_service %}selected{% endif %}>Select a service</option>
+                {% for s in services %}
+                <option value="{{ s.title }}" {% if preselected_service == s.title %}selected{% endif %}>{{ s.title }}</option>
+                {% endfor %}
+                <option value="Full Redesign / Other">Full Redesign / Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="budget">Approx. Budget</label>
+              <select class="input" id="budget" name="budget">
+                <option value="Under ₹15,000">Under ₹15,000</option>
+                <option value="₹15,000 – ₹30,000" selected>₹15,000 – ₹30,000</option>
+                <option value="₹30,000 – ₹60,000">₹30,000 – ₹60,000</option>
+                <option value="₹60,000+">₹60,000+</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="message">Project Details *</label>
+            <textarea class="input" id="message" name="message" placeholder="Tell us what you are building, your timeline, or any reference links..." required minlength="10"></textarea>
+          </div>
+
+          <button class="btn btn-primary" type="submit" style="width:100%;">Send Project Brief →</button>
+          <div id="contactStatus" class="form-status" role="status"></div>
+        </form>
+      </div>
+
+      <div style="display:grid;gap:18px;">
+        <div class="card">
+          <span class="mono" style="color:var(--accent-bright);">Direct Email</span>
+          <h3 style="margin-top:8px;font-size:1.1rem;"><a href="mailto:{{ brand_email }}">{{ brand_email }}</a></h3>
+          <p style="margin-top:6px;">Best for sharing briefs, PDFs, or reference sites.</p>
+        </div>
+        <div class="card">
+          <span class="mono" style="color:var(--accent-bright);">Response Time</span>
+          <h3 style="margin-top:8px;font-size:1.1rem;">Within 24 Hours</h3>
+          <p style="margin-top:6px;">Monday – Saturday, 10:00 AM – 7:00 PM IST.</p>
+        </div>
+        <div class="card">
+          <span class="mono" style="color:var(--accent-bright);">Location</span>
+          <h3 style="margin-top:8px;font-size:1.1rem;">{{ brand_location }}</h3>
+          <p style="margin-top:6px;">Available for Indian and international clients via Zoom/Meet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

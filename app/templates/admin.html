@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="page-hero">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;">
+    <div>
+      <span class="mono" style="color:var(--accent-bright);">Admin Control Panel</span>
+      <h1>TheCoreTech <span class="serif-italic">Operations</span></h1>
+      <p>Manage services (auto-updates AI RAG context immediately), review leads, users, chat logs &amp; 1-hour follow-ups.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <form method="post" action="/admin/rag/rebuild">
+        <button class="btn btn-ghost btn-sm" type="submit">↻ Rebuild AI RAG ({{ rag_chunk_count }} chunks)</button>
+      </form>
+      <form method="post" action="/admin/followups/process">
+        <button class="btn btn-primary btn-sm" type="submit">Send Pending Follow-Ups Now</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:36px;">
+  <div class="container">
+    {% if flash_msg %}
+    <div class="form-status ok" style="display:block;margin:0 0 24px;">✓ {{ flash_msg }}</div>
+    {% endif %}
+
+    <!-- KPI Row -->
+    <div class="grid-4" style="margin-bottom:36px;">
+      <div class="card"><span class="mono" style="color:var(--text-subtle);">Services</span><div style="font-size:2rem;font-weight:800;margin-top:6px;">{{ services | length }}</div></div>
+      <div class="card"><span class="mono" style="color:var(--text-subtle);">Registered Users</span><div style="font-size:2rem;font-weight:800;margin-top:6px;">{{ users | length }}</div></div>
+      <div class="card"><span class="mono" style="color:var(--text-subtle);">Project Inquiries</span><div style="font-size:2rem;font-weight:800;margin-top:6px;">{{ inquiries | length }}</div></div>
+      <div class="card"><span class="mono" style="color:var(--text-subtle);">AI RAG Chunks</span><div style="font-size:2rem;font-weight:800;margin-top:6px;color:var(--accent-bright);">{{ rag_chunk_count }}</div></div>
+    </div>
+
+    <!-- Add Service Form (auto-updates RAG!) -->
+    <div class="grid-2" style="grid-template-columns:1fr 1.15fr;align-items:start;margin-bottom:44px;">
+      <div class="card" style="padding:28px;">
+        <span class="mono" style="color:var(--accent-bright);">Auto-Indexed into AI Chatbot</span>
+        <h2 style="font-size:1.35rem;margin:6px 0 18px;">Add New Service</h2>
+        <form method="post" action="/admin/services/add">
+          <div class="field">
+            <label>Service Title *</label>
+            <input class="input" name="title" placeholder="e.g. AI Chatbot Integration" required>
+          </div>
+          <div class="field">
+            <label>Short Tagline *</label>
+            <input class="input" name="tagline" placeholder="One-line summary shown on cards" required>
+          </div>
+          <div class="field">
+            <label>Full Description (AI reads this!) *</label>
+            <textarea class="input" name="description" style="min-height:90px;" placeholder="Explain everything about this service so the RAG chatbot answers customers accurately." required></textarea>
+          </div>
+          <div class="field">
+            <label>Features (one per line) *</label>
+            <textarea class="input" name="features" style="min-height:80px;" placeholder="Custom RAG knowledge base&#10;WhatsApp/Web integration&#10;Admin training panel" required></textarea>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Price Label *</label>
+              <input class="input" name="price_label" placeholder="₹15,000+" required>
+            </div>
+            <div class="field">
+              <label>Billing Cycle</label>
+              <input class="input" name="billing_cycle" value="starting">
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Delivery Time</label>
+              <input class="input" name="delivery_time" value="1–2 weeks">
+            </div>
+            <div class="field" style="justify-content:center;">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:20px;">
+                <input type="checkbox" name="is_popular" value="1"> Mark as Popular
+              </label>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%;">Save Service &amp; Update AI Knowledge</button>
+        </form>
+      </div>
+
+      <div class="card" style="padding:28px;">
+        <span class="mono" style="color:var(--text-subtle);">Current Live Services</span>
+        <h2 style="font-size:1.35rem;margin:6px 0 18px;">Manage Services</h2>
+        <div style="display:grid;gap:12px;">
+          {% for s in services %}
+          <div style="padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--bg-elevated);display:flex;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+              <strong>{{ s.title }}</strong>
+              <div style="font-size:0.84rem;color:var(--text-muted);">{{ s.price_label }} • {{ s.delivery_time }} • <code>/services/{{ s.slug }}</code></div>
+            </div>
+            <form method="post" action="/admin/services/{{ s.id }}/delete" onsubmit="return confirm('Delete this service?');">
+              <button class="btn btn-ghost btn-sm" type="submit" style="color:var(--danger);">Delete</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- 1-Hour Follow-Up Queue -->
+    <div class="card" style="padding:28px;margin-bottom:32px;overflow-x:auto;">
+      <span class="mono" style="color:var(--accent-bright);">Automated 1-Hour Follow-Ups</span>
+      <h2 style="font-size:1.35rem;margin:6px 0 16px;">Email &amp; Phone/WhatsApp Queue</h2>
+      <table class="admin-table">
+        <thead>
+          <tr><th>User</th><th>Email</th><th>Phone</th><th>Status</th><th>Scheduled</th><th>Note</th></tr>
+        </thead>
+        <tbody>
+          {% for f in followups %}
+          <tr>
+            <td><strong>{{ f.user_name }}</strong></td>
+            <td>{{ f.email }}</td>
+            <td>{{ f.phone or '—' }}</td>
+            <td><span class="badge-ok">{{ f.status }}</span></td>
+            <td>{{ f.scheduled_at.strftime('%d %b %H:%M') if f.scheduled_at else '—' }}</td>
+            <td style="font-size:0.8rem;color:var(--text-subtle);">{{ f.note }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" style="color:var(--text-subtle);">No follow-ups scheduled yet. Register a test user to see it appear here!</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Contact Inquiries -->
+    <div class="card" style="padding:28px;margin-bottom:32px;overflow-x:auto;">
+      <span class="mono" style="color:var(--text-subtle);">Project Leads</span>
+      <h2 style="font-size:1.35rem;margin:6px 0 16px;">Contact Inquiries</h2>
+      <table class="admin-table">
+        <thead>
+          <tr><th>Name</th><th>Email / Phone</th><th>Service</th><th>Budget</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for i in inquiries %}
+          <tr>
+            <td><strong>{{ i.name }}</strong></td>
+            <td>{{ i.email }}<br><small style="color:var(--text-subtle);">{{ i.phone or '' }}</small></td>
+            <td>{{ i.service_type }}</td>
+            <td>{{ i.budget }}</td>
+            <td><span class="badge-ok">{{ i.status }}</span></td>
+            <td>
+              <form method="post" action="/admin/inquiries/{{ i.id }}/status" style="display:flex;gap:6px;">
+                <select name="status" class="input" style="padding:5px 8px;font-size:0.8rem;">
+                  <option value="new" {% if i.status=='new' %}selected{% endif %}>new</option>
+                  <option value="replied" {% if i.status=='replied' %}selected{% endif %}>replied</option>
+                  <option value="closed" {% if i.status=='closed' %}selected{% endif %}>closed</option>
+                </select>
+                <button class="btn btn-ghost btn-sm" type="submit">Save</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" style="color:var(--text-subtle);">No contact inquiries yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- AI Chat Logs -->
+    <div class="card" style="padding:28px;overflow-x:auto;">
+      <span class="mono" style="color:var(--text-subtle);">RAG Analytics</span>
+      <h2 style="font-size:1.35rem;margin:6px 0 16px;">Recent AI Chatbot Conversations</h2>
+      <table class="admin-table">
+        <thead>
+          <tr><th>User</th><th>Question</th><th>Answer Preview</th><th>Sources</th><th>Mode</th></tr>
+        </thead>
+        <tbody>
+          {% for c in chats %}
+          <tr>
+            <td>{{ c.user_email or 'Guest' }}</td>
+            <td><strong>{{ c.question[:80] }}</strong></td>
+            <td style="font-size:0.84rem;color:var(--text-muted);">{{ c.answer[:120] }}...</td>
+            <td style="font-size:0.78rem;color:var(--accent-bright);">{{ c.sources }}</td>
+            <td><span class="tag">{{ 'Gemini LLM' if c.used_llm else 'RAG Local' }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" style="color:var(--text-subtle);">No chats yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }}</title>
+  <meta name="description" content="{{ page_description }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ url_for('home') }}">
+        <span class="brand-mark">TC</span>
+        <span>{{ brand_name }}</span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="{{ url_for('home') }}" class="{% if active_page == 'home' %}active{% endif %}">Home</a></li>
+        <li><a href="{{ url_for('services') }}" class="{% if active_page == 'services' %}active{% endif %}">Services</a></li>
+        <li><a href="{{ url_for('portfolio') }}" class="{% if active_page == 'portfolio' %}active{% endif %}">Portfolio</a></li>
+        <li><a href="{{ url_for('about') }}" class="{% if active_page == 'about' %}active{% endif %}">About</a></li>
+        <li><a href="{{ url_for('blog') }}" class="{% if active_page == 'blog' %}active{% endif %}">Blog</a></li>
+        <li><a href="{{ url_for('contact') }}" class="{% if active_page == 'contact' %}active{% endif %}">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle theme">☀️</button>
+        {% if current_user %}
+          {% if current_user.is_admin %}
+            <a href="{{ url_for('admin') }}" class="btn btn-ghost btn-sm nav-cta">Admin</a>
+          {% endif %}
+          <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm nav-cta">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-ghost btn-sm nav-cta">Login</a>
+        {% endif %}
+        <a href="{{ url_for('contact') }}" class="btn btn-primary btn-sm nav-cta">Start Project</a>
+        <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand" href="{{ url_for('home') }}" style="margin-bottom:14px;">
+            <span class="brand-mark">TC</span>
+            <span>{{ brand_name }}</span>
+          </a>
+          <p style="color:var(--text-muted);font-size:0.92rem;max-width:320px;">
+            Independent web &amp; product studio building fast websites, online stores, and custom Python apps for growing businesses.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="{{ url_for('services') }}">Services &amp; Pricing</a></li>
+            <li><a href="{{ url_for('portfolio') }}">Portfolio</a></li>
+            <li><a href="{{ url_for('about') }}">About &amp; Team</a></li>
+            <li><a href="{{ url_for('blog') }}">Blog &amp; Guides</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="mailto:{{ brand_email }}">{{ brand_email }}</a></li>
+            <li style="color:var(--text-muted);font-size:0.9rem;">{{ brand_location }}</li>
+            <li><a href="{{ url_for('contact') }}">Book a Free Call →</a></li>
+            <li><a href="/docs" target="_blank" rel="noopener">API Docs (FastAPI)</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Stay Updated</h4>
+          <p style="color:var(--text-muted);font-size:0.88rem;">Occasional notes on web performance, design, and shipping faster.</p>
+          <form class="newsletter-form">
+            <div class="newsletter-row">
+              <input class="input" type="email" name="email" placeholder="you@company.com" required style="padding:10px 13px;">
+              <button class="btn btn-primary btn-sm" type="submit">Join</button>
+            </div>
+          </form>
+          <div class="form-status" role="status"></div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© {{ year }} {{ brand_name }}. All rights reserved.</span>
+        <span>Built with Python, FastAPI &amp; SQLite.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Chat Widget -->
+  <button class="chat-fab" id="chatToggleBtn" type="button" aria-label="Open chat assistant">
+    Chat with us
+  </button>
+
+  <aside class="chat-widget" id="chatWidget" aria-label="TheCoreTech AI Assistant">
+    <div class="chat-header">
+      <div>
+        <strong>TheCoreTech AI</strong>
+        <small>Knows our team, services &amp; projects</small>
+      </div>
+      <button class="icon-btn" id="chatCloseBtn" type="button" aria-label="Close chat" style="width:32px;height:32px;">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg bot">
+        Hi! I know everything about TheCoreTech — our services, team, past projects, and process. Ask me anything in English or Hinglish!
+      </div>
+      <div class="chat-chips">
+        <button type="button" class="chat-chip" data-q="What services do you offer?">Services</button>
+        <button type="button" class="chat-chip" data-q="Tell me about your team">Our Team</button>
+        <button type="button" class="chat-chip" data-q="What is your pricing?">Pricing</button>
+      </div>
+    </div>
+    <form class="chat-input-row" id="chatForm">
+      <input class="input" id="chatInput" type="text" placeholder="Ask about services, team..." autocomplete="off" required>
+      <button class="btn btn-primary btn-sm" type="submit">Send</button>
+    </form>
+  </aside>
+
+  <script src="{{ url_for('static', path='js/main.js') }}" defer></script>
+</body>
+</html>
