@@ -1,71 +1,42 @@
 {% extends "base.html" %}
 {% block content %}
 
-<section class="page-hero">
+<section class="page-header">
   <div class="container">
-    <a href="{{ url_for('services') }}" class="mono" style="color:var(--text-subtle);display:inline-block;margin-bottom:12px;">← Back to All Services</a>
-    <span class="mono" style="color:var(--accent-bright);display:block;">Pricing Unlocked for {{ current_user.name }}</span>
+    <a href="{{ url_for('services') }}" class="back-link">Back to services</a>
     <h1>{{ service.title }}</h1>
     <p>{{ service.tagline }}</p>
   </div>
 </section>
 
 <section class="section">
-  <div class="container">
-    <div class="grid-2" style="grid-template-columns:1.25fr 0.75fr;align-items:start;">
-      <div class="card" style="padding:36px;">
-        <span class="mono" style="color:var(--accent-bright);">What’s Included</span>
-        <h2 style="font-size:1.7rem;margin:8px 0 14px;">Scope &amp; Deliverables</h2>
-        <p style="color:var(--text-muted);margin-bottom:20px;">{{ service.description }}</p>
-
-        <ul class="feature-list">
-          {% for f in service.feature_list() %}
-          <li>{{ f }}</li>
-          {% endfor %}
-        </ul>
-
-        <div style="margin-top:24px;padding:18px;border-radius:12px;background:var(--accent-soft);border:1px solid var(--accent-border);font-size:0.9rem;">
-          <strong style="color:var(--accent-bright);">1-Hour Personal Follow-Up Scheduled</strong>
-          <p style="color:var(--text-muted);margin-top:4px;">We’ll follow up on <strong>{{ current_user.email }}</strong> {% if current_user.phone %}and <strong>{{ current_user.phone }}</strong>{% endif %} shortly to answer any questions.</p>
-        </div>
-      </div>
-
-      <div class="card popular" style="padding:32px;">
-        <span class="popular-pill">UNLOCKED</span>
-        <span class="mono" style="color:var(--text-subtle);">Estimated Investment</span>
-        <div style="font-size:2.6rem;font-weight:800;letter-spacing:-0.04em;margin:10px 0 4px;">
-          {{ service.price_label }}
-        </div>
-        <div style="color:var(--text-muted);font-size:0.92rem;margin-bottom:22px;">
-          {{ service.billing_cycle }} • Delivery: <strong>{{ service.delivery_time }}</strong>
-        </div>
-        <div style="display:grid;gap:10px;">
-          <a href="{{ url_for('contact') }}?service={{ service.title | urlencode }}" class="btn btn-primary" style="width:100%;">Book This Service →</a>
-          <button type="button" class="btn btn-ghost" style="width:100%;" onclick="document.getElementById('chatToggleBtn')?.click();">Ask AI Assistant About This</button>
-        </div>
-        <p style="font-size:0.82rem;color:var(--text-subtle);margin-top:16px;">
-          50% kickoff milestone • 50% after final approved launch • 100% source code ownership.
+  <div class="container split-2">
+    <div class="panel">
+      <h2 style="font-size:1.5rem;font-weight:600;margin-bottom:10px;">Included scope</h2>
+      <p style="color:var(--grey-700);margin-bottom:14px;">{{ service.description }}</p>
+      <ul class="check-list">
+        {% for f in service.feature_list() %}
+        <li>{{ f }}</li>
+        {% endfor %}
+      </ul>
+      <div style="margin-top:24px;padding:16px;background:var(--grey-100);border:1px solid var(--grey-200);">
+        <strong>Follow-up scheduled</strong>
+        <p style="font-size:0.94rem;color:var(--grey-700);margin-top:4px;">
+          Our team will follow up on {{ current_user.email }}{% if current_user.phone %} and {{ current_user.phone }}{% endif %} in about one hour if you have questions.
         </p>
       </div>
     </div>
-  </div>
-</section>
 
-{% if other_services %}
-<section class="section section-alt">
-  <div class="container">
-    <div class="section-head"><div><span class="mono">Explore More</span><h2>Other services</h2></div></div>
-    <div class="grid-3">
-      {% for s in other_services %}
-      <a href="{{ url_for('service_detail', slug=s.slug) }}" class="card">
-        <h3>{{ s.title }}</h3>
-        <p style="margin:8px 0 12px;">{{ s.tagline }}</p>
-        <span class="metric-chip">{{ s.price_label }} • View details →</span>
-      </a>
-      {% endfor %}
+    <div class="panel panel-grey">
+      <div style="font-size:0.9rem;color:var(--grey-500);">Starting rate</div>
+      <div style="font-size:2.4rem;font-weight:600;line-height:1.1;margin:8px 0 6px;">{{ service.price_label }}</div>
+      <div style="color:var(--grey-700);margin-bottom:24px;">{{ service.billing_cycle }} | {{ service.delivery_time }}</div>
+      <div style="display:grid;gap:10px;">
+        <a href="{{ url_for('contact') }}?service={{ service.title | urlencode }}" class="btn" style="width:100%;">Request this service</a>
+        <a href="https://wa.me/{{ whatsapp_number }}?text={{ ('Hello TheCoreTech, I would like to discuss ' ~ service.title ~ '.') | urlencode }}" target="_blank" rel="noopener" class="btn btn-outline-dark" style="width:100%;">Message on WhatsApp</a>
+      </div>
     </div>
   </div>
 </section>
-{% endif %}
 
 {% endblock %}

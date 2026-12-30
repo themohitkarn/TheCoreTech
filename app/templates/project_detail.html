@@ -1,74 +1,24 @@
 {% extends "base.html" %}
 {% block content %}
 
-<section class="page-hero">
+<section class="page-header">
   <div class="container">
-    <a href="{{ url_for('portfolio') }}" class="mono" style="color:var(--text-subtle);display:inline-block;margin-bottom:14px;">← Back to Portfolio</a>
-    <span class="mono" style="color:var(--accent-bright);display:block;">{{ project.category }} • {{ project.year }}</span>
+    <a href="{{ url_for('portfolio') }}" class="back-link">Back to work</a>
     <h1>{{ project.title }}</h1>
     <p>{{ project.summary }}</p>
-    <div class="tag-row" style="margin-bottom:0;">
-      {% for tech in project.stack_list() %}<span class="tag">{{ tech }}</span>{% endfor %}
-    </div>
   </div>
 </section>
 
 <section class="section">
   <div class="container">
-    <div style="border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border-strong);margin-bottom:44px;max-height:480px;">
-      <img src="{{ project.image_url }}" alt="{{ project.title }}" style="width:100%;height:100%;object-fit:cover;">
-    </div>
-
-    <div class="grid-3" style="margin-bottom:44px;">
-      <div class="card">
-        <span class="mono" style="color:var(--text-subtle);">Client</span>
-        <h3 style="margin-top:8px;">{{ project.client_name }}</h3>
-      </div>
-      <div class="card">
-        <span class="mono" style="color:var(--text-subtle);">Key Outcome</span>
-        <h3 style="margin-top:8px;color:var(--accent-bright);">{{ project.result_metric }}</h3>
-      </div>
-      <div class="card">
-        <span class="mono" style="color:var(--text-subtle);">Year</span>
-        <h3 style="margin-top:8px;">{{ project.year }}</h3>
-      </div>
-    </div>
-
     <div class="grid-2">
-      <div class="card">
-        <span class="mono" style="color:var(--accent-bright);">01. The Challenge</span>
-        <p style="margin-top:12px;color:var(--text-muted);">{{ project.challenge }}</p>
-      </div>
-      <div class="card">
-        <span class="mono" style="color:var(--accent-bright);">02. What We Built</span>
-        <p style="margin-top:12px;color:var(--text-muted);">{{ project.solution }}</p>
-      </div>
+      <div class="panel"><h2 style="font-size:1.25rem;margin-bottom:8px;">Challenge</h2><p style="color:var(--grey-700);">{{ project.challenge }}</p></div>
+      <div class="panel"><h2 style="font-size:1.25rem;margin-bottom:8px;">Solution</h2><p style="color:var(--grey-700);">{{ project.solution }}</p></div>
     </div>
-
-    <div style="margin-top:44px;text-align:center;">
-      <a href="{{ url_for('contact') }}?service=Custom+Web+Development" class="btn btn-primary">Build something similar →</a>
+    <div style="margin-top:28px;">
+      <a href="{{ url_for('contact') }}" class="btn">Start a project</a>
     </div>
   </div>
 </section>
-
-{% if more_projects %}
-<section class="section section-alt">
-  <div class="container">
-    <div class="section-head">
-      <div><span class="mono">Keep exploring</span><h2>More case studies</h2></div>
-    </div>
-    <div class="grid-2">
-      {% for p in more_projects %}
-      <a href="{{ url_for('project_detail', slug=p.slug) }}" class="card">
-        <span class="mono" style="color:var(--text-subtle);">{{ p.category }}</span>
-        <h3 style="margin-top:6px;">{{ p.title }}</h3>
-        <p style="margin:8px 0 12px;">{{ p.summary }}</p>
-        <span class="metric-chip">↗ {{ p.result_metric }}</span>
-      </a>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-{% endif %}
 
 {% endblock %}

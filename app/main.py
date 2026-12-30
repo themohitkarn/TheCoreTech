@@ -18,7 +18,12 @@ from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.database import Base, SessionLocal, engine, get_db
-from app.followups import followup_worker_loop, process_due_followups, schedule_followup
+from app.followups import (
+    followup_worker_loop,
+    process_due_followups,
+    schedule_followup,
+    send_enquiry_alert,
+)
 from app.models import (
     BlogPost,
     ChatMessage,
@@ -78,6 +83,8 @@ def slugify(text: str) -> str:
     return s or f"service-{secrets.token_hex(3)}"
 
 
+import os
+
 def render_page(
     request: Request,
     template_name: str,
@@ -90,8 +97,10 @@ def render_page(
         "request": request,
         "year": datetime.now().year,
         "brand_name": "TheCoreTech",
-        "brand_email": "hello@thecoretech.in",
-        "brand_location": "India • Remote Worldwide",
+        "brand_email": os.getenv("CONTACT_EMAIL", "thecoretech.dev@gmail.com"),
+        "brand_phone": os.getenv("CONTACT_PHONE", "+91 73201 17073"),
+        "brand_phone_href": "+917320117073",
+        "whatsapp_number": os.getenv("WHATSAPP_NUMBER", "917320073117").strip(),
         "current_user": current_user,
     }
     base_context.update(context)
@@ -159,24 +168,18 @@ class ChatPayload(BaseModel):
 @app.get("/", response_class=HTMLResponse, name="home")
 def home_page(request: Request, db: Session = Depends(get_db)):
     services = db.query(Service).order_by(Service.sort_order, Service.id).all()
-    projects = (
-        db.query(Project)
-        .filter(Project.is_featured.is_(True))
-        .order_by(Project.sort_order)
-        .limit(3)
-        .all()
-    )
-    testimonials = db.query(Testimonial).limit(3).all()
+    projects = db.query(Project).order_by(Project.sort_order).all()
+    team = db.query(TeamMember).order_by(TeamMember.sort_order).all()
     return render_page(
         request,
         "index.html",
         {
             "active_page": "home",
-            "page_title": "TheCoreTech — Web Development, UI/UX & AI Studio",
-            "page_description": "Freelance web development, e-commerce, UI/UX design, and SEO studio building fast digital products.",
+            "page_title": "TheCoreTech - Websites and Web Applications",
+            "page_description": "TheCoreTech builds clear, reliable business websites and Python web applications.",
             "services": services,
             "projects": projects,
-            "testimonials": testimonials,
+            "team": team,
         },
         db=db,
     )
@@ -726,12 +729,13 @@ def submit_contact(payload: ContactPayload, db: Session = Depends(get_db)):
     db.add(inquiry)
     db.commit()
     db.refresh(inquiry)
+    send_enquiry_alert(inquiry)
     return JSONResponse(
         status_code=201,
         content={
             "ok": True,
             "id": inquiry.id,
-            "message": f"Thanks {inquiry.name}! Your inquiry has been saved. We will reply within 24 hours.",
+            "message": f"Thank you, {inquiry.name}. Your enquiry has been saved and routed to thecoretech.dev@gmail.com.",
         },
     )
 

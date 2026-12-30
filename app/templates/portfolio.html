@@ -1,47 +1,35 @@
 {% extends "base.html" %}
 {% block content %}
 
-<section class="page-hero">
+<section class="page-header">
   <div class="container">
-    <span class="mono" style="color:var(--accent-bright);">Portfolio</span>
-    <h1>Work built to <span class="serif-italic">perform</span>.</h1>
-    <p>Filter by category to explore web apps, online stores, portals, and UI design systems.</p>
+    <h1>Work</h1>
+    <p>Real client projects will be listed here once approved for publication.</p>
   </div>
 </section>
 
 <section class="section">
   <div class="container">
-    <div class="filter-bar" role="navigation" aria-label="Filter projects by category">
-      {% set cats = [('all', 'All Projects'), ('web', 'Web Apps'), ('ecommerce', 'E-Commerce'), ('app', 'Portals'), ('design', 'UI/UX Design')] %}
-      {% for key, label in cats %}
-        <a href="{{ url_for('portfolio') }}?category={{ key }}" class="filter-tab {% if selected_category == key %}active{% endif %}">{{ label }}</a>
-      {% endfor %}
-    </div>
-
     {% if projects %}
     <div class="grid-2">
       {% for p in projects %}
-      <a href="{{ url_for('project_detail', slug=p.slug) }}" class="card project-card reveal">
-        <div class="project-media" style="height:260px;">
-          <img src="{{ p.image_url }}" alt="{{ p.title }}" loading="lazy">
-        </div>
-        <div class="project-body">
-          <span class="mono" style="color:var(--text-subtle);margin-bottom:6px;">{{ p.category }} • {{ p.client_name }} • {{ p.year }}</span>
-          <h3>{{ p.title }}</h3>
-          <p>{{ p.summary }}</p>
-          <div class="tag-row">
-            {% for tech in p.stack_list() %}<span class="tag">{{ tech }}</span>{% endfor %}
-          </div>
-          <span class="metric-chip">↗ {{ p.result_metric }} — Read case study →</span>
-        </div>
-      </a>
+      <div class="panel">
+        <h2 style="font-size:1.3rem;font-weight:600;margin-bottom:8px;">{{ p.title }}</h2>
+        <p style="color:var(--grey-700);margin-bottom:16px;">{{ p.summary }}</p>
+        <a href="{{ url_for('project_detail', slug=p.slug) }}" class="btn btn-sm">Read case study</a>
+      </div>
       {% endfor %}
     </div>
     {% else %}
-    <div class="card" style="text-align:center;padding:56px 24px;">
-      <h3>No projects in this category yet</h3>
-      <p style="margin:10px 0 20px;">Check out all projects or tell us about yours.</p>
-      <a href="{{ url_for('portfolio') }}" class="btn btn-ghost">Show all projects</a>
+    <div class="panel panel-grey" style="max-width:680px;">
+      <h2 style="font-size:1.35rem;font-weight:600;margin-bottom:8px;">Project gallery in progress</h2>
+      <p style="color:var(--grey-700);margin-bottom:20px;">
+        We do not use stock images to represent client work. Reach out directly if you would like to discuss your requirements or view current builds.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('contact') }}" class="btn btn-sm">Send an enquiry</a>
+        <a href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener" class="btn btn-outline-dark btn-sm">Message on WhatsApp</a>
+      </div>
     </div>
     {% endif %}
   </div>

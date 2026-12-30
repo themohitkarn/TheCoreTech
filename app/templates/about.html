@@ -1,77 +1,28 @@
 {% extends "base.html" %}
 {% block content %}
 
-<section class="page-hero">
+<section class="page-header">
   <div class="container">
-    <span class="mono" style="color:var(--accent-bright);">About TheCoreTech</span>
-    <h1>Small senior team, <span class="serif-italic">direct work</span>.</h1>
-    <p>You talk directly to the engineers and designers building your product — no account manager telephone game, no recycled templates.</p>
+    <h1>Team</h1>
+    <p>The people behind {{ brand_name }}.</p>
   </div>
 </section>
 
 <section class="section">
   <div class="container">
-    <div class="grid-3" style="margin-bottom:56px;">
-      <div class="card reveal">
-        <span class="mono" style="color:var(--accent-bright);">01. Clarity First</span>
-        <h3 style="margin-top:8px;">No jargon, no filler</h3>
-        <p>Every screen and sentence on your website exists to answer customer questions and guide them toward contacting you.</p>
-      </div>
-      <div class="card reveal">
-        <span class="mono" style="color:var(--accent-bright);">02. Clean Engineering</span>
-        <h3 style="margin-top:8px;">Maintainable code</h3>
-        <p>Built on FastAPI, SQLAlchemy, and semantic HTML/CSS so your site loads fast and stays easy to extend later.</p>
-      </div>
-      <div class="card reveal">
-        <span class="mono" style="color:var(--accent-bright);">03. Long-Term Support</span>
-        <h3 style="margin-top:8px;">We stay after launch</h3>
-        <p>Need new sections, analytics checks, or automation scripts down the road? We are one message away.</p>
-      </div>
-    </div>
-
-    <div class="section-head reveal">
-      <div>
-        <span class="mono">Our Team</span>
-        <h2>People behind the work</h2>
-        <p>Click any profile card to view skills, experience, and availability.</p>
-      </div>
-    </div>
-
-    <div class="grid-3">
+    <div class="team-list">
       {% for m in team %}
-      <article class="card team-card reveal" data-member-id="{{ m.id }}" tabindex="0" role="button" aria-label="View profile for {{ m.name }}">
-        <div class="team-top">
-          <img class="team-avatar" src="{{ m.avatar_url }}" alt="{{ m.name }}">
-          <div>
-            <h3 style="margin-bottom:2px;">{{ m.name }}</h3>
-            <div class="team-role">{{ m.role }}</div>
-          </div>
-        </div>
-        <p>{{ m.specialty }}</p>
-        <div class="tag-row">
-          {% for skill in m.skill_list()[:4] %}<span class="tag">{{ skill }}</span>{% endfor %}
-        </div>
-        <div style="margin-top:auto;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:0.86rem;">
-          <span style="color:var(--accent-bright);font-weight:600;">View profile →</span>
-          <div style="display:flex;gap:10px;">
-            {% if m.github_url %}<a href="{{ m.github_url }}" target="_blank" rel="noopener" style="color:var(--text-subtle);">GitHub</a>{% endif %}
-            {% if m.linkedin_url %}<a href="{{ m.linkedin_url }}" target="_blank" rel="noopener" style="color:var(--text-subtle);">LinkedIn</a>{% endif %}
-          </div>
-        </div>
-      </article>
+      <div class="team-name-item">{{ m.name }}</div>
       {% endfor %}
+    </div>
+
+    <div style="margin-top:48px;">
+      <p style="color:var(--grey-700);max-width:600px;margin-bottom:20px;">
+        Roles, bios, and team photographs will be added when ready.
+      </p>
+      <a href="{{ url_for('contact') }}" class="btn">Contact the team</a>
     </div>
   </div>
 </section>
-
-<!-- Team Profile Modal (clean CSS + JS, zero Swiper dependency) -->
-<div class="modal-backdrop" id="memberModal" role="dialog" aria-modal="true" aria-label="Team member profile">
-  <div class="modal-card">
-    <button class="icon-btn modal-close" id="memberModalClose" type="button" aria-label="Close modal">✕</button>
-    <div id="memberModalContent"></div>
-  </div>
-</div>
-
-<script id="teamData" type="application/json">{{ team_json | tojson }}</script>
 
 {% endblock %}

@@ -1,30 +1,23 @@
 {% extends "base.html" %}
 {% block content %}
 
-<section class="section" style="padding:72px 0;">
-  <div class="container" style="max-width:480px;">
-    <div class="card" style="padding:36px;">
-      <span class="mono" style="color:var(--accent-bright);display:block;margin-bottom:8px;">
-        {% if mode == 'register' %}Free Account{% else %}Welcome Back{% endif %}
-      </span>
-      <h1 style="font-size:1.9rem;letter-spacing:-0.03em;margin-bottom:8px;">
-        {% if mode == 'register' %}Create account to view pricing{% else %}Sign in to unlock pricing{% endif %}
-      </h1>
-      <p style="color:var(--text-muted);font-size:0.93rem;margin-bottom:24px;">
-        {% if mode == 'register' %}
-          Takes 20 seconds. We’ll also send a helpful follow-up on your email/WhatsApp in 1 hour.
-        {% else %}
-          Log in to see complete service pricing, deliverables, and timelines.
-        {% endif %}
-      </p>
+<section class="page-header">
+  <div class="container" style="max-width:520px;">
+    <h1>{% if mode == 'register' %}Create account{% else %}Sign in{% endif %}</h1>
+    <p>{% if mode == 'register' %}Create a free account to view full service rates.{% else %}Sign in to view full service rates and deliverables.{% endif %}</p>
+  </div>
+</section>
 
-      <div class="filter-bar" style="margin-bottom:24px;">
-        <a href="/login?next={{ next_url | urlencode }}" class="filter-tab {% if mode == 'login' %}active{% endif %}">Sign In</a>
-        <a href="/register?next={{ next_url | urlencode }}" class="filter-tab {% if mode == 'register' %}active{% endif %}">Create Account</a>
-      </div>
+<section class="section">
+  <div class="container" style="max-width:520px;">
+    <div class="filter-bar">
+      <a href="/login?next={{ next_url | urlencode }}" class="filter-tab {% if mode == 'login' %}active{% endif %}">Sign in</a>
+      <a href="/register?next={{ next_url | urlencode }}" class="filter-tab {% if mode == 'register' %}active{% endif %}">Create account</a>
+    </div>
 
+    <div class="panel">
       {% if error %}
-      <div class="form-status err" style="display:block;margin:0 0 18px;">{{ error }}</div>
+      <div class="form-status err" style="display:block;margin:0 0 16px;">{{ error }}</div>
       {% endif %}
 
       <form method="post" action="{% if mode == 'register' %}/register{% else %}/login{% endif %}">
@@ -32,30 +25,30 @@
 
         {% if mode == 'register' %}
         <div class="field">
-          <label for="auth_name">Full Name *</label>
-          <input class="input" id="auth_name" name="name" type="text" placeholder="Rahul Sharma" required>
+          <label for="auth_name">Full name</label>
+          <input class="input" id="auth_name" name="name" type="text" placeholder="Your name" required>
         </div>
         {% endif %}
 
         <div class="field">
-          <label for="auth_email">Email Address *</label>
-          <input class="input" id="auth_email" name="email" type="email" placeholder="you@business.com" required>
+          <label for="auth_email">Email</label>
+          <input class="input" id="auth_email" name="email" type="email" placeholder="you@company.com" required>
         </div>
 
         {% if mode == 'register' %}
         <div class="field">
-          <label for="auth_phone">Phone / WhatsApp Number *</label>
-          <input class="input" id="auth_phone" name="phone" type="tel" placeholder="+91 98XXXXXXXX" required>
+          <label for="auth_phone">Phone or WhatsApp</label>
+          <input class="input" id="auth_phone" name="phone" type="tel" placeholder="+91" required>
         </div>
         {% endif %}
 
         <div class="field">
-          <label for="auth_password">Password *</label>
-          <input class="input" id="auth_password" name="password" type="password" placeholder="Min. 6 characters" required minlength="6">
+          <label for="auth_password">Password</label>
+          <input class="input" id="auth_password" name="password" type="password" placeholder="At least 6 characters" required minlength="6">
         </div>
 
-        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:8px;">
-          {% if mode == 'register' %}Create Account &amp; View Pricing →{% else %}Sign In →{% endif %}
+        <button class="btn" type="submit" style="width:100%;">
+          {% if mode == 'register' %}Create account{% else %}Sign in{% endif %}
         </button>
       </form>
     </div>
