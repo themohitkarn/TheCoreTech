@@ -185,6 +185,22 @@ def home_page(request: Request, db: Session = Depends(get_db)):
     )
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    from fastapi.responses import Response
+    return Response(status_code=204)
+
+
+@app.get("/work", include_in_schema=False)
+def work_redirect():
+    return RedirectResponse(url="/portfolio", status_code=302)
+
+
+@app.get("/team", include_in_schema=False)
+def team_redirect():
+    return RedirectResponse(url="/about", status_code=302)
+
+
 @app.get("/how-we-work", response_class=HTMLResponse, name="how_we_work")
 def how_we_work_page(request: Request, db: Session = Depends(get_db)):
     return render_page(
