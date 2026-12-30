@@ -1,209 +1,193 @@
 {% extends "base.html" %}
 {% block content %}
 
-<section class="hero">
-  <div class="container hero-grid">
-    <div>
-      <div class="eyebrow">Freelance Web &amp; App Development Studio</div>
-      <h1>
-        Custom websites and apps built to <span class="serif-italic">grow your business</span>.
-      </h1>
-      <p class="hero-lead">
-        TheCoreTech builds fast, mobile-friendly websites, online stores, and Python web applications with honest pricing, clear timelines, and direct developer communication.
-      </p>
-      <div class="hero-cta">
-        <a href="{{ url_for('contact') }}" class="btn btn-primary">Start a Project →</a>
-        <a href="{{ url_for('portfolio') }}" class="btn btn-ghost">See Our Work</a>
+<!-- 1. Full-screen photo hero with smooth parallax -->
+<section class="parallax-section hero-section">
+  <img src="{{ url_for('static', path='images/hero-office.jpg') }}" alt="Modern office workspace" class="parallax-media" fetchpriority="high">
+  <div class="scrim"></div>
+  <div class="parallax-content">
+    <div class="container hero-content">
+      <h1>Websites built with clarity and care.</h1>
+      <p>TheCoreTech designs and develops straightforward websites, online stores, and Python web applications for businesses.</p>
+      <div class="hero-actions">
+        <a href="{{ url_for('services') }}" class="btn">View services</a>
+        <a href="{{ url_for('contact') }}" class="btn btn-outline-light">Start a project</a>
       </div>
-
-      <div class="hero-trust">
-        <div class="trust-item">
-          <strong data-count="24" data-suffix="+">24+</strong>
-          <span>Projects shipped</span>
-        </div>
-        <div class="trust-item">
-          <strong data-count="99" data-suffix="%">99%</strong>
-          <span>On-time delivery</span>
-        </div>
-        <div class="trust-item">
-          <strong data-count="24" data-suffix="h">24h</strong>
-          <span>Avg. reply time</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="hero-panel reveal">
-      <div class="hero-panel-top">
-        <strong>How We Deliver Projects</strong>
-      </div>
-
-      <div class="delivery-row">
-        <div>
-          <strong>1. Requirement &amp; Planning</strong>
-          <small>Goals, pages &amp; clear quote</small>
-        </div>
-        <span class="badge-ok">Day 1–3</span>
-      </div>
-      <div class="delivery-row">
-        <div>
-          <strong>2. Design &amp; Feedback</strong>
-          <small>Clean mobile-first layout preview</small>
-        </div>
-        <span class="badge-ok">Week 1–2</span>
-      </div>
-      <div class="delivery-row">
-        <div>
-          <strong>3. Development &amp; Launch</strong>
-          <small>Backend, database, testing &amp; SEO</small>
-        </div>
-        <span class="badge-ok">Week 2–4</span>
-      </div>
-
-      <p class="panel-note">
-        Have a question about pricing or timelines? Use the chat button below or <a href="{{ url_for('contact') }}" style="color:var(--accent);font-weight:600;">send us a brief</a>.
-      </p>
     </div>
   </div>
 </section>
 
-<section class="section">
+<!-- 2. Services with alternating photos (plain white section) -->
+{% set svc_photos = {
+  'web-development': 'images/service-web.jpg',
+  'ecommerce-solutions': 'images/service-store.jpg',
+  'ui-ux-design': 'images/service-design.jpg',
+  'seo-automation': 'images/service-seo.jpg',
+  'automation-seo': 'images/service-seo.jpg'
+} %}
+<section class="section" id="services">
   <div class="container">
-    <div class="section-head reveal">
+    <div class="section-head">
       <div>
-        <span class="mono">What we do</span>
-        <h2>Services built for real business outcomes</h2>
-        <p>Clear deliverables, honest pricing, and zero surprise bills halfway through a build.</p>
+        <h2>Services</h2>
+        <p>Clear starting rates. Sign in to view the full scope and deliverables for any service.</p>
       </div>
-      <a href="{{ url_for('services') }}" class="btn btn-ghost">Compare all services →</a>
+      <a href="{{ url_for('services') }}" class="btn btn-outline-dark btn-sm">All services</a>
     </div>
 
-    <div class="grid-2">
+    <div class="service-split-list">
       {% for s in services %}
-      <article class="card reveal {% if s.is_popular %}popular{% endif %}">
-        {% if s.is_popular %}<span class="popular-pill">POPULAR</span>{% endif %}
-        <div class="card-icon">
-          {% if s.icon == 'code' %}&lt;/&gt;
-          {% elif s.icon == 'shopping-bag' %}🛍
-          {% elif s.icon == 'palette' %}✦
-          {% else %}↗{% endif %}
-        </div>
-        <h3>{{ s.title }}</h3>
-        <p>{{ s.tagline }}</p>
-        <div class="price-row">
-          {% if current_user %}
-            <strong>{{ s.price_label }}</strong>
-            <span>{{ s.billing_cycle }} • {{ s.delivery_time }}</span>
+      {% set img_path = svc_photos.get(s.slug, '') %}
+      <article class="service-split {% if loop.index is even %}reverse{% endif %}">
+        <div class="service-media photo-reveal">
+          {% if img_path %}
+          <img src="{{ url_for('static', path=img_path) }}" alt="{{ s.title }} workspace illustration" loading="lazy">
           {% else %}
-            <strong style="font-size:1.05rem;color:var(--accent-bright);">🔒 Login for pricing</strong>
-            <span>{{ s.delivery_time }}</span>
+          <div style="display:grid;place-items:center;height:100%;color:var(--grey-500);font-size:0.95rem;">{{ s.title }}</div>
           {% endif %}
         </div>
-        <a href="{{ url_for('service_detail', slug=s.slug) }}" class="btn btn-ghost btn-sm">
-          {% if current_user %}View pricing →{% else %}Unlock pricing →{% endif %}
-        </a>
+        <div class="service-copy">
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.tagline }}</p>
+          <div class="service-meta-row">
+            <span class="service-time">{{ s.delivery_time }}</span>
+            <span class="service-price">{% if current_user %}{{ s.price_label }}{% else %}Sign in for rate{% endif %}</span>
+          </div>
+          <a href="{{ url_for('service_detail', slug=s.slug) }}" class="btn btn-sm">
+            {% if current_user %}View details{% else %}Login to view{% endif %}
+          </a>
+        </div>
       </article>
       {% endfor %}
     </div>
   </div>
 </section>
 
-<section class="section section-alt">
+<!-- 3. Full-width photo section (atmosphere only) -->
+<section class="parallax-section photo-band">
+  <img src="{{ url_for('static', path='images/band-local-business.jpg') }}" alt="Local business counter during daily operations" class="parallax-media" loading="lazy">
+  <div class="scrim scrim-strong"></div>
+  <div class="parallax-content">
+    <div class="container">
+      <p class="band-quote">Good software should feel calm to use, load quickly on a phone, and stay easy to maintain.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Work (plain white section — zero stock photos presented as our work) -->
+<section class="section" id="work">
   <div class="container">
-    <div class="section-head reveal">
+    <div class="section-head">
       <div>
-        <span class="mono">Selected work</span>
-        <h2>Recent projects &amp; case studies</h2>
-        <p>Every build focuses on clarity, mobile speed, and measurable improvement for the client.</p>
+        <h2>Work</h2>
+        <p>Real project case studies and client screenshots will be published here once approved for sharing.</p>
       </div>
-      <a href="{{ url_for('portfolio') }}" class="btn btn-ghost">View full portfolio →</a>
+      <a href="{{ url_for('portfolio') }}" class="btn btn-outline-dark btn-sm">Open work page</a>
     </div>
 
-    <div class="grid-3">
+    {% if projects %}
+    <div class="grid-2">
       {% for p in projects %}
-      <a href="{{ url_for('project_detail', slug=p.slug) }}" class="card project-card reveal">
-        <div class="project-media">
-          <img src="{{ p.image_url }}" alt="{{ p.title }}" loading="lazy">
+      <div class="panel">
+        <h3 style="font-size:1.25rem;font-weight:600;margin-bottom:6px;">{{ p.title }}</h3>
+        <p style="color:var(--grey-700);margin-bottom:16px;">{{ p.summary }}</p>
+        <a href="{{ url_for('project_detail', slug=p.slug) }}" class="btn btn-sm">Read case study</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="panel panel-grey">
+      <p style="color:var(--grey-700);max-width:620px;margin-bottom:18px;">
+        No stock images are shown in place of client work. To view live developer work or request examples relevant to your business, use the links below.
+      </p>
+      <div class="hero-actions">
+        <a href="https://mohit-portfolio-kohl.vercel.app" target="_blank" rel="noopener" class="btn btn-sm">View Mohit Karn portfolio</a>
+        <a href="https://wa.me/{{ whatsapp_number }}" target="_blank" rel="noopener" class="btn btn-outline-dark btn-sm">Message on WhatsApp</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 5. How we work (one unique photo for each of the three steps) -->
+<section class="section section-grey" id="how-we-work">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>How we work</h2>
+        <p>Three practical steps from your first enquiry to launch.</p>
+      </div>
+      <a href="{{ url_for('how_we_work') }}" class="btn btn-outline-dark btn-sm">Read full process</a>
+    </div>
+
+    <div class="step-photo-grid">
+      <article class="step-photo-card">
+        <div class="step-media photo-reveal">
+          <img src="{{ url_for('static', path='images/step-brief.jpg') }}" alt="Planning notes and discussion desk" loading="lazy">
         </div>
-        <div class="project-body">
-          <span class="mono" style="color:var(--text-subtle);margin-bottom:6px;">{{ p.category }} • {{ p.year }}</span>
-          <h3>{{ p.title }}</h3>
-          <p>{{ p.summary }}</p>
-          <div class="tag-row">
-            {% for tech in p.stack_list()[:3] %}<span class="tag">{{ tech }}</span>{% endfor %}
+        <div class="process-label">Step one</div>
+        <h3>Brief and scope</h3>
+        <p>Share what your business offers, the pages you need, and your timeline. We reply with a clear written scope.</p>
+      </article>
+
+      <article class="step-photo-card">
+        <div class="step-media photo-reveal">
+          <img src="{{ url_for('static', path='images/step-build.jpg') }}" alt="Code editor on laptop screen" loading="lazy">
+        </div>
+        <div class="process-label">Step two</div>
+        <h3>Design and build</h3>
+        <p>We structure the layout for mobile and desktop first, then build the backend, forms, and database cleanly.</p>
+      </article>
+
+      <article class="step-photo-card">
+        <div class="step-media photo-reveal">
+          <img src="{{ url_for('static', path='images/step-launch.jpg') }}" alt="Final review before website launch" loading="lazy">
+        </div>
+        <div class="process-label">Step three</div>
+        <h3>Review and launch</h3>
+        <p>After your review, we deploy the website, verify enquiries and links, and hand over the source code.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Team (exact names only, zero stock portraits) -->
+<section class="section" id="team">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Team</h2>
+        <p>The people behind {{ brand_name }}.</p>
+      </div>
+      <a href="{{ url_for('about') }}" class="btn btn-outline-dark btn-sm">View team page</a>
+    </div>
+
+    <div class="team-list">
+      {% for m in team %}
+      <div class="team-name-item">
+        {{ m.name }}
+        {% if m.name == 'Mohit Karn' %}
+          <div style="margin-top:6px;">
+            <a href="https://mohit-portfolio-kohl.vercel.app" target="_blank" rel="noopener" style="font-size:0.9rem;font-weight:500;color:var(--grey-700);text-decoration:underline;">Portfolio</a>
           </div>
-          <span class="metric-chip">↗ {{ p.result_metric }}</span>
-        </div>
-      </a>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="container">
-    <div class="section-head reveal">
-      <div>
-        <span class="mono">How we work</span>
-        <h2>A simple 4-step workflow</h2>
-      </div>
-    </div>
-    <div class="process-grid">
-      <div class="step-card reveal">
-        <span class="step-num">01 / BRIEF</span>
-        <h3>Share your goal</h3>
-        <p>Tell us what you need, your timeline, and any references. We reply with a clear plan in 24 hours.</p>
-      </div>
-      <div class="step-card reveal">
-        <span class="step-num">02 / DESIGN</span>
-        <h3>Approve the layout</h3>
-        <p>We map out the user flow and share clean visuals so you see exactly how it feels before coding.</p>
-      </div>
-      <div class="step-card reveal">
-        <span class="step-num">03 / BUILD</span>
-        <h3>Code &amp; test</h3>
-        <p>Fast, responsive development with real database storage, form validation, and SEO fundamentals.</p>
-      </div>
-      <div class="step-card reveal">
-        <span class="step-num">04 / LAUNCH</span>
-        <h3>Go live &amp; support</h3>
-        <p>Smooth deployment, walkthrough video, and post-launch support whenever you need updates.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section section-alt">
-  <div class="container">
-    <div class="section-head reveal">
-      <div>
-        <span class="mono">Client feedback</span>
-        <h2>What clients say after launch</h2>
-      </div>
-    </div>
-    <div class="grid-3">
-      {% for t in testimonials %}
-      <div class="card reveal">
-        <div class="stars" aria-label="{{ t.rating }} out of 5 stars">{{ "★" * t.rating }}</div>
-        <p class="quote-text">“{{ t.quote }}”</p>
-        <div class="quote-author">
-          <strong>{{ t.client_name }}</strong>
-          <span>{{ t.role }}, {{ t.company }}</span>
-        </div>
+        {% endif %}
       </div>
       {% endfor %}
     </div>
   </div>
 </section>
 
-<section class="section">
-  <div class="container">
-    <div class="cta-band reveal">
-      <span class="mono" style="color:var(--accent-bright);display:block;margin-bottom:12px;">Let’s build together</span>
-      <h2>Have a project in mind?</h2>
-      <p>Tell us a bit about your website, online store, or redesign. No pushy sales pitch — just an honest estimate and timeline.</p>
-      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-        <a href="{{ url_for('contact') }}" class="btn btn-primary">Book a Free Consultation →</a>
-        <a href="{{ url_for('services') }}" class="btn btn-ghost">Explore Pricing</a>
+<!-- 7. Contact (full-width photo band) -->
+<section class="parallax-section photo-band" id="contact">
+  <img src="{{ url_for('static', path='images/band-workspace.jpg') }}" alt="Calm workspace room" class="parallax-media" loading="lazy">
+  <div class="scrim scrim-strong"></div>
+  <div class="parallax-content">
+    <div class="container">
+      <h2 class="band-quote">Speak with us about your next website.</h2>
+      <p class="band-sub">Phone and WhatsApp: {{ brand_phone }} | Email: {{ brand_email }}</p>
+      <div class="hero-actions" style="margin-top:28px;">
+        <a href="https://wa.me/{{ whatsapp_number }}?text=Hello%20TheCoreTech%2C%20I%20would%20like%20to%20discuss%20a%20website." target="_blank" rel="noopener" class="btn">Message on WhatsApp</a>
+        <a href="tel:{{ brand_phone_href }}" class="btn btn-outline-light">Call {{ brand_phone }}</a>
       </div>
     </div>
   </div>

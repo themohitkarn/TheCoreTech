@@ -1,56 +1,49 @@
 {% extends "base.html" %}
 {% block content %}
 
-<section class="page-hero">
-  <div class="container">
-    <span class="mono" style="color:var(--accent-bright);">Blog &amp; Guides</span>
-    <h1>Practical notes on <span class="serif-italic">building for the web</span>.</h1>
-    <p>Search real articles stored in SQLite — no fake popups, no fluff.</p>
-
-    <form action="{{ url_for('blog') }}" method="get" style="display:flex;gap:10px;max-width:540px;margin-top:26px;flex-wrap:wrap;">
-      <input class="input" type="search" name="q" value="{{ search_term }}" placeholder="Search articles (e.g. FastAPI, SEO, web design)..." style="flex:1;min-width:220px;">
-      {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
-      <button class="btn btn-primary" type="submit">Search</button>
-      {% if search_term or active_category %}
-      <a href="{{ url_for('blog') }}" class="btn btn-ghost">Reset</a>
-      {% endif %}
-    </form>
+<section class="parallax-section page-banner">
+  <img src="{{ url_for('static', path='images/banner-blog.jpg') }}" alt="Writing notes on paper" class="parallax-media" fetchpriority="high">
+  <div class="scrim scrim-strong"></div>
+  <div class="parallax-content">
+    <div class="container">
+      <h1>Blog</h1>
+      <p>Practical notes on planning, building, and maintaining business websites.</p>
+      <form action="{{ url_for('blog') }}" method="get" style="display:flex;gap:8px;max-width:480px;margin-top:20px;flex-wrap:wrap;">
+        <label for="blog-search" class="skip-link">Search articles</label>
+        <input class="input" id="blog-search" type="search" name="q" value="{{ search_term }}" placeholder="Search articles" style="flex:1;min-width:200px;">
+        {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+        <button class="btn btn-sm" type="submit">Search</button>
+      </form>
+    </div>
   </div>
 </section>
 
 <section class="section">
   <div class="container">
     <div class="filter-bar">
-      <a href="{{ url_for('blog') }}" class="filter-tab {% if not active_category %}active{% endif %}">All Topics</a>
+      <a href="{{ url_for('blog') }}" class="filter-tab {% if not active_category %}active{% endif %}">All</a>
       {% for cat in categories %}
-      <a href="{{ url_for('blog') }}?category={{ cat | urlencode }}{% if search_term %}&q={{ search_term | urlencode }}{% endif %}" class="filter-tab {% if active_category == cat %}active{% endif %}">{{ cat }}</a>
+      <a href="{{ url_for('blog') }}?category={{ cat | urlencode }}" class="filter-tab {% if active_category == cat %}active{% endif %}">{{ cat }}</a>
       {% endfor %}
     </div>
 
     {% if posts %}
-    <div class="grid-3">
+    <div class="editorial-list">
       {% for post in posts %}
-      <a href="{{ url_for('blog_detail', slug=post.slug) }}" class="card project-card reveal">
-        <div class="project-media" style="height:190px;">
-          <img src="{{ post.image_url }}" alt="{{ post.title }}" loading="lazy">
-        </div>
-        <div class="project-body">
-          <span class="mono" style="color:var(--text-subtle);margin-bottom:6px;">{{ post.category }} • {{ post.read_time }}</span>
-          <h3 style="font-size:1.15rem;">{{ post.title }}</h3>
+      <article class="article-row">
+        <img src="{{ post.image_url }}" alt="{{ post.title }}" loading="lazy">
+        <div>
+          <div class="article-meta">{{ post.category }} | {{ post.read_time }} | {{ post.published_at }}</div>
+          <h3><a href="{{ url_for('blog_detail', slug=post.slug) }}">{{ post.title }}</a></h3>
           <p>{{ post.excerpt }}</p>
-          <div class="tag-row">
-            {% for tag in post.tag_list()[:2] %}<span class="tag">{{ tag }}</span>{% endfor %}
-          </div>
-          <span class="metric-chip">{{ post.published_at }} • {{ post.views }} views</span>
+          <a href="{{ url_for('blog_detail', slug=post.slug) }}" class="btn btn-outline-dark btn-sm">Read article</a>
         </div>
-      </a>
+      </article>
       {% endfor %}
     </div>
     {% else %}
-    <div class="card" style="text-align:center;padding:56px 24px;">
-      <h3>No articles matched “{{ search_term }}”</h3>
-      <p style="margin:10px 0 20px;">Try a different keyword or browse all topics.</p>
-      <a href="{{ url_for('blog') }}" class="btn btn-ghost">View all articles</a>
+    <div class="panel panel-grey">
+      <p>No articles matched "{{ search_term }}".</p>
     </div>
     {% endif %}
   </div>

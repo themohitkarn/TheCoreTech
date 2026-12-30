@@ -1,4 +1,4 @@
-"""1-hour automated follow-up scheduler & sender (SMTP email + WhatsApp webhook hook)."""
+"""1-hour automated follow-up scheduler & enquiry email alerts."""
 import asyncio
 import os
 import smtplib
@@ -8,17 +8,18 @@ from email.message import EmailMessage
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
-from app.models import FollowUp, User
+from app.models import ContactInquiry, FollowUp, User
 
 FOLLOWUP_DELAY_MINUTES = int(os.getenv("FOLLOWUP_DELAY_MINUTES", "60"))
+ALERT_EMAIL = os.getenv("CONTACT_EMAIL", "thecoretech.dev@gmail.com")
 
 
 def schedule_followup(db: Session, user: User, service_interest: str = "our services") -> FollowUp:
     scheduled_at = datetime.now(timezone.utc) + timedelta(minutes=FOLLOWUP_DELAY_MINUTES)
     message = (
-        f"Hi {user.name}, thanks for signing in at TheCoreTech! "
-        f"You were checking {service_interest}. Have questions about pricing, timeline, or custom features? "
-        f"Reply to this message or submit your brief at /contact — our team replies within 24 hours."
+        f"Hello {user.name}, thank you for signing in at TheCoreTech. "
+        f"You were viewing {service_interest}. If you have any questions about scope or rates, "
+        f"reply to this email or contact us at {ALERT_EMAIL} or +91 73200 73117."
     )
     fu = FollowUp(
         user_id=user.id,
@@ -43,7 +44,7 @@ def _try_send_smtp_email(to_email: str, subject: str, body: str) -> tuple[bool, 
     password = os.getenv("SMTP_PASS", "").strip()
     port = int(os.getenv("SMTP_PORT", "587"))
     if not (host and user and password):
-        return False, "SMTP not configured (set SMTP_HOST/SMTP_USER/SMTP_PASS in .env)"
+        return False, "SMTP not configured (set SMTP_HOST, SMTP_USER, SMTP_PASS in .env)"
     try:
         msg = EmailMessage()
         msg["Subject"] = subject
@@ -59,6 +60,21 @@ def _try_send_smtp_email(to_email: str, subject: str, body: str) -> tuple[bool, 
         return False, f"SMTP error: {exc}"
 
 
+def send_enquiry_alert(inquiry: ContactInquiry) -> tuple[bool, str]:
+    """Send new contact enquiry alert to thecoretech.dev@gmail.com when SMTP is configured."""
+    body = (
+        f"New enquiry received on TheCoreTech:\n\n"
+        f"Name: {inquiry.name}\n"
+        f"Email: {inquiry.email}\n"
+        f"Phone / WhatsApp: {inquiry.phone or 'Not provided'}\n"
+        f"Business: {inquiry.company or 'Not provided'}\n"
+        f"Service: {inquiry.service_type}\n"
+        f"Budget: {inquiry.budget}\n\n"
+        f"Message:\n{inquiry.message}\n"
+    )
+    return _try_send_smtp_email(ALERT_EMAIL, f"New TheCoreTech enquiry from {inquiry.name}", body)
+
+
 def process_due_followups(db: Session, force_all: bool = False) -> int:
     now = datetime.now(timezone.utc)
     query = db.query(FollowUp).filter(FollowUp.status == "pending")
@@ -69,7 +85,7 @@ def process_due_followups(db: Session, force_all: bool = False) -> int:
     for fu in due:
         ok, info = _try_send_smtp_email(
             fu.email,
-            "Quick follow-up from TheCoreTech",
+            "Follow-up from TheCoreTech",
             fu.message,
         )
         fu.sent_at = now
@@ -77,9 +93,8 @@ def process_due_followups(db: Session, force_all: bool = False) -> int:
             fu.status = "sent"
             fu.note = info
         else:
-            # Mark as logged so it doesn't spam-retry without credentials
             fu.status = "logged"
-            fu.note = f"Ready to send (WhatsApp/Phone: {fu.phone or 'N/A'}) — {info}"
+            fu.note = f"Queued (Phone/WhatsApp: {fu.phone or 'Not provided'}) - {info}"
         count += 1
     if count:
         db.commit()
@@ -87,7 +102,6 @@ def process_due_followups(db: Session, force_all: bool = False) -> int:
 
 
 async def followup_worker_loop():
-    """Background asyncio task running inside FastAPI lifespan."""
     while True:
         try:
             db = SessionLocal()

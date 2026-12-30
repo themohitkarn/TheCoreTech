@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="parallax-section page-banner">
+  <img src="{{ url_for('static', path='images/banner-how.jpg') }}" alt="Discussion table in an office" class="parallax-media" fetchpriority="high">
+  <div class="scrim scrim-strong"></div>
+  <div class="parallax-content">
+    <div class="container">
+      <h1>How we work</h1>
+      <p>Three practical steps from your first message to a live, maintainable website.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="step-photo-grid">
+      <article class="step-photo-card">
+        <div class="step-media photo-reveal">
+          <img src="{{ url_for('static', path='images/step-brief.jpg') }}" alt="Planning notes on a desk" loading="lazy">
+        </div>
+        <div class="process-label">Step one</div>
+        <h3>Brief and scope</h3>
+        <p>Share your business goals, required pages, and timeline. We reply with a clear written scope and starting estimate.</p>
+      </article>
+
+      <article class="step-photo-card">
+        <div class="step-media photo-reveal">
+          <img src="{{ url_for('static', path='images/step-build.jpg') }}" alt="Software development on laptop" loading="lazy">
+        </div>
+        <div class="process-label">Step two</div>
+        <h3>Design and build</h3>
+        <p>We structure the site for mobile and desktop readability first, then build the FastAPI backend, forms, and database.</p>
+      </article>
+
+      <article class="step-photo-card">
+        <div class="step-media photo-reveal">
+          <img src="{{ url_for('static', path='images/step-launch.jpg') }}" alt="Reviewing work on computers" loading="lazy">
+        </div>
+        <div class="process-label">Step three</div>
+        <h3>Review and launch</h3>
+        <p>After your feedback, we test every form and link, launch the site, and hand over full code and database ownership.</p>
+      </article>
+    </div>
+
+    <div style="margin-top:48px;">
+      <a href="{{ url_for('contact') }}" class="btn">Start a project</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

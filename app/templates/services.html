@@ -1,76 +1,69 @@
 {% extends "base.html" %}
 {% block content %}
 
-<section class="page-hero">
-  <div class="container">
-    <span class="mono" style="color:var(--accent-bright);">Services &amp; Pricing</span>
-    <h1>Clear packages, <span class="serif-italic">zero guesswork</span>.</h1>
-    <p>Choose a starting scope below. Every project includes responsive design, clean source code, and deployment support.</p>
+<section class="parallax-section page-banner">
+  <img src="{{ url_for('static', path='images/banner-services.jpg') }}" alt="Office workspace desk" class="parallax-media" fetchpriority="high">
+  <div class="scrim scrim-strong"></div>
+  <div class="parallax-content">
+    <div class="container">
+      <h1>Services</h1>
+      <p>Clear service options with straightforward timelines. Sign in to view complete rates and deliverables.</p>
+    </div>
   </div>
 </section>
 
+{% set svc_photos = {
+  'web-development': 'images/service-web.jpg',
+  'ecommerce-solutions': 'images/service-store.jpg',
+  'ui-ux-design': 'images/service-design.jpg',
+  'seo-automation': 'images/service-seo.jpg',
+  'automation-seo': 'images/service-seo.jpg'
+} %}
 <section class="section">
   <div class="container">
-    <div class="grid-2">
+    <div class="service-split-list">
       {% for s in services %}
-      <article class="card reveal {% if s.is_popular %}popular{% endif %}">
-        {% if s.is_popular %}<span class="popular-pill">MOST REQUESTED</span>{% endif %}
-        <div class="card-icon">
-          {% if s.icon == 'code' %}&lt;/&gt;
-          {% elif s.icon == 'shopping-bag' %}🛍
-          {% elif s.icon == 'palette' %}✦
-          {% else %}↗{% endif %}
-        </div>
-        <h3>{{ s.title }}</h3>
-        <p>{{ s.description }}</p>
-        <ul class="feature-list">
-          {% for f in s.feature_list() %}
-          <li>{{ f }}</li>
-          {% endfor %}
-        </ul>
-        <div class="price-row">
-          {% if current_user %}
-            <strong>{{ s.price_label }}</strong>
-            <span>{{ s.billing_cycle }} • Est. {{ s.delivery_time }}</span>
+      {% set img_path = svc_photos.get(s.slug, '') %}
+      <article class="service-split {% if loop.index is even %}reverse{% endif %}">
+        <div class="service-media photo-reveal">
+          {% if img_path %}
+          <img src="{{ url_for('static', path=img_path) }}" alt="{{ s.title }} workspace photo" loading="lazy">
           {% else %}
-            <strong style="font-size:1.15rem;color:var(--accent-bright);">🔒 Sign in to view price</strong>
-            <span>Est. {{ s.delivery_time }}</span>
+          <div style="display:grid;place-items:center;height:100%;color:var(--grey-500);">{{ s.title }}</div>
           {% endif %}
         </div>
-        <a href="{{ url_for('service_detail', slug=s.slug) }}" class="btn {% if s.is_popular %}btn-primary{% else %}btn-ghost{% endif %}" style="width:100%;">
-          {% if current_user %}View full pricing &amp; scope →{% else %}Login to unlock pricing →{% endif %}
-        </a>
+        <div class="service-copy">
+          <h2>{{ s.title }}</h2>
+          <p>{{ s.description }}</p>
+          <div class="service-meta-row">
+            <span class="service-time">{{ s.delivery_time }}</span>
+            <span class="service-price">{% if current_user %}{{ s.price_label }}{% else %}Sign in for rate{% endif %}</span>
+          </div>
+          <a href="{{ url_for('service_detail', slug=s.slug) }}" class="btn btn-sm">
+            {% if current_user %}View details{% else %}Login to view{% endif %}
+          </a>
+        </div>
       </article>
       {% endfor %}
     </div>
   </div>
 </section>
 
-<section class="section section-alt">
+<section class="section section-grey">
   <div class="container">
-    <div class="section-head reveal">
-      <div>
-        <span class="mono">FAQ</span>
-        <h2>Common questions before starting</h2>
-      </div>
-    </div>
-
+    <div class="section-head"><div><h2>Common questions</h2></div></div>
     <div class="faq-list">
-      <details class="faq-item reveal" open>
+      <details class="faq-item" open>
         <summary>How long does a typical website take?</summary>
-        <p>A clean business website takes 2 to 3 weeks. E-commerce stores and custom FastAPI web apps usually take 3 to 5 weeks depending on features and content readiness.</p>
+        <p>Standard business websites usually take 2 to 4 weeks. Online stores and custom web applications take 3 to 5 weeks depending on scope.</p>
       </details>
-      <details class="faq-item reveal">
-        <summary>Do I get full ownership of the code and database?</summary>
-        <p>Yes — 100%. After final delivery, the entire source code, Git repository, and database schema belong to you.</p>
+      <details class="faq-item">
+        <summary>Do we own the source code after launch?</summary>
+        <p>Yes. You receive full ownership of the code and database once the project is delivered.</p>
       </details>
-      <details class="faq-item reveal">
-        <summary>Can you add an AI chatbot or payment gateway later?</summary>
-        <p>Absolutely. Because the backend runs on Python FastAPI, adding Razorpay/Stripe payments, email alerts, or a Gemini/OpenAI chatbot takes minimal effort.</p>
-      </details>
-      <details class="faq-item reveal">
-        <summary>How do payments work?</summary>
-        <p>We usually work on a 50% kickoff milestone and 50% on final approved launch, with live preview links shared at every stage.</p>
+      <details class="faq-item">
+        <summary>Why is login required for full rates?</summary>
+        <p>Signing in unlocks detailed deliverables and pricing and allows us to follow up with you regarding the service you viewed.</p>
       </details>
     </div>
   </div>

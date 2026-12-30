@@ -1,7 +1,6 @@
-"""Live DB-backed RAG pipeline (TF-IDF cosine retrieval + optional Gemini API generation).
+"""Live DB-backed RAG retrieval (TF-IDF cosine + optional Gemini API).
 
-Whenever Admin adds/edits/deletes a Service, Team Member, or Project,
-calling rebuild_rag_index(db) refreshes the AI's knowledge instantly.
+Strictly English only, zero emojis, zero invented facts.
 """
 import json
 import math
@@ -20,9 +19,12 @@ STOPWORDS = {
     "a", "an", "the", "is", "are", "was", "were", "in", "on", "at", "to", "for",
     "of", "and", "or", "with", "about", "me", "my", "you", "your", "our", "we",
     "can", "could", "do", "does", "what", "which", "who", "how", "when", "where",
-    "tell", "give", "please", "batao", "btao", "kya", "ky", "hai", "h", "ke",
-    "ka", "ki", "ko", "se", "aur", "ya", "mujhe", "hum", "hm", "ap", "aap",
+    "tell", "give", "please",
 }
+
+BRAND_EMAIL = os.getenv("CONTACT_EMAIL", "thecoretech.dev@gmail.com")
+BRAND_PHONE = os.getenv("CONTACT_PHONE", "+91 73200 73117")
+BRAND_WHATSAPP = os.getenv("WHATSAPP_NUMBER", "917320073117")
 
 
 def tokenize(text: str) -> List[str]:
@@ -47,59 +49,45 @@ class RAGIndex:
     def rebuild(self, db: Session) -> int:
         chunks: List[KnowledgeChunk] = []
 
-        # 1. Website overview & workflow facts
         site_facts = [
             (
-                "Website Overview",
-                "TheCoreTech is a freelance web development, e-commerce, UI/UX design, and SEO studio based in India serving clients worldwide. "
-                "Pages available: Home (/), Services & Pricing (/services), Portfolio (/portfolio), About & Team (/about), Blog (/blog), and Contact (/contact). "
-                "To view full service pricing details, users simply log in or create a free account at /login. "
-                "Contact email: hello@thecoretech.in. Typical response time: within 24 hours (Mon-Sat, 10 AM - 7 PM IST).",
+                "TheCoreTech Overview",
+                f"TheCoreTech builds websites, online stores, and custom Python web applications. "
+                f"Pages: Home (/), Services (/services), Work (/work), Team (/team), Blog (/blog), and Contact (/contact). "
+                f"Phone: {BRAND_PHONE}. WhatsApp: {BRAND_WHATSAPP}. Email: {BRAND_EMAIL}.",
             ),
             (
-                "How We Work & Payments",
-                "TheCoreTech follows a 4-step workflow: 01 Brief & Wireframe (Day 1-3), 02 UI Design & Prototype (Week 1-2), "
-                "03 FastAPI/Web Build & Database (Week 2-4), 04 Launch & Support. "
-                "Payments are milestone-based: 50% kickoff and 50% on final approved launch. Clients get 100% ownership of source code and database.",
+                "How We Work",
+                "We follow three clear steps: 1. Share your requirements and business details. "
+                "2. Review the proposed layout and scope. 3. Build, test, and launch with full code ownership.",
             ),
         ]
         for title, text in site_facts:
             chunks.append(KnowledgeChunk(source="website", kind="site", title=title, text=text, tf=Counter(tokenize(title + " " + text))))
 
-        # 2. Services (live from DB — updated whenever Admin adds/edits!)
-        for s in db.query(Service).order_by(Service.sort_order).all():
+        for s in db.query(Service).order_by(Service.sort_order, Service.id).all():
             feats = ", ".join(s.feature_list())
             text = (
-                f"Service: {s.title}. Tagline: {s.tagline}. Description: {s.description} "
-                f"Features included: {feats}. Starting price: {s.price_label} ({s.billing_cycle}). "
-                f"Estimated delivery: {s.delivery_time}. View pricing at /services/{s.slug} (login required for full pricing breakdown)."
+                f"Service: {s.title}. Summary: {s.tagline}. Description: {s.description} "
+                f"Included: {feats}. Starting rate: {s.price_label} ({s.billing_cycle}). "
+                f"Timeline: {s.delivery_time}. Details at /services/{s.slug} (login required for full rate details)."
             )
             chunks.append(KnowledgeChunk(source=f"/services/{s.slug}", kind="service", title=s.title, text=text, tf=Counter(tokenize(text))))
 
-        # 3. Team Members (live from DB)
-        for m in db.query(TeamMember).order_by(TeamMember.sort_order).all():
-            text = (
-                f"Team Member: {m.name}, Role: {m.role}. Specialty: {m.specialty}. "
-                f"Bio: {m.bio} Skills: {m.skills}. Experience: {m.experience}. "
-                f"Location: {m.location}. Availability: {m.availability}. Email: {m.email}."
-            )
-            chunks.append(KnowledgeChunk(source="/about", kind="team", title=m.name, text=text, tf=Counter(tokenize(text))))
+        members = db.query(TeamMember).order_by(TeamMember.sort_order).all()
+        if members:
+            names = ", ".join(m.name for m in members)
+            t_text = f"TheCoreTech team members: {names}. Mohit Karn portfolio: https://mohit-portfolio-kohl.vercel.app"
+            chunks.append(KnowledgeChunk(source="/about", kind="team", title="Team", text=t_text, tf=Counter(tokenize(t_text))))
 
-        # 4. Projects / Portfolio (live from DB)
         for p in db.query(Project).order_by(Project.sort_order).all():
-            text = (
-                f"Project: {p.title} ({p.category}, {p.year}). Client: {p.client_name}. "
-                f"Summary: {p.summary} Challenge: {p.challenge} Solution: {p.solution} "
-                f"Outcome: {p.result_metric}. Tech Stack: {p.tech_stack}. Case study: /portfolio/{p.slug}."
-            )
+            text = f"Project: {p.title}. Summary: {p.summary} Details: /portfolio/{p.slug}."
             chunks.append(KnowledgeChunk(source=f"/portfolio/{p.slug}", kind="project", title=p.title, text=text, tf=Counter(tokenize(text))))
 
-        # 5. Blog Posts (live from DB)
         for post in db.query(BlogPost).all():
-            text = f"Blog Article: {post.title} ({post.category}). Excerpt: {post.excerpt}. Tags: {post.tags}. URL: /blog/{post.slug}."
+            text = f"Article: {post.title}. Summary: {post.excerpt} URL: /blog/{post.slug}."
             chunks.append(KnowledgeChunk(source=f"/blog/{post.slug}", kind="blog", title=post.title, text=text, tf=Counter(tokenize(text))))
 
-        # Compute IDF
         df = Counter()
         for ch in chunks:
             for term in ch.tf.keys():
@@ -133,7 +121,6 @@ class RAGIndex:
 
         scored.sort(key=lambda x: x[0], reverse=True)
         if not scored:
-            # Default to website overview + services
             return [(0.0, c) for c in self.chunks[:3]]
         return scored[:top_k]
 
@@ -148,10 +135,10 @@ def call_gemini_if_configured(question: str, context_text: str) -> str | None:
     model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash").strip()
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     prompt = (
-        "You are TheCoreTech's helpful AI studio assistant. Answer the user's question clearly, concisely, and warmly "
-        "(match the user's language — English or Hinglish). "
-        "ONLY use the facts in the Context below. If something is not in the context, invite them to contact hello@thecoretech.in or /contact. "
-        "Note: Full service pricing breakdown requires a free login at /login.\n\n"
+        "You are TheCoreTech's assistant. Reply in simple, clear English only. "
+        "Do not use emojis, hype words, Hindi, or Hinglish. "
+        "ONLY use facts from the Context below. Never invent team roles, bios, numbers, or projects. "
+        f"If information is missing, direct the user to {BRAND_EMAIL} or /contact.\n\n"
         f"CONTEXT:\n{context_text}\n\n"
         f"USER QUESTION: {question}"
     )
@@ -174,47 +161,38 @@ def answer_question(question: str, db: Session, is_logged_in: bool = False) -> d
     context_text = "\n\n".join([f"[{c.title} | {c.source}]\n{c.text}" for _, c in hits])
     sources = list(dict.fromkeys([c.source for _, c in hits]))
 
-    # Mask exact price if not logged in? Gently guide to login for full pricing page
     llm_answer = call_gemini_if_configured(question, context_text)
     if llm_answer:
         return {"answer": llm_answer, "sources": sources, "used_llm": True}
 
-    # Clean, grounded extractive fallback (works immediately without API key!)
-    if any(k in q_lower for k in ["team", "member", "founder", "kon", "kaun", "mohit", "jagriti", "aastha"]):
+    if any(k in q_lower for k in ["team", "member", "who", "mohit", "jagriti", "aastha", "prince"]):
         members = db.query(TeamMember).order_by(TeamMember.sort_order).all()
-        lines = [f"• {m.name} — {m.role} ({m.specialty})" for m in members]
-        ans = "Our TheCoreTech team:\n" + "\n".join(lines) + "\n\nVisit /about to view full profiles and skills!"
-        return {"answer": ans, "sources": ["/about"], "used_llm": False}
+        names = ", ".join(m.name for m in members)
+        return {"answer": f"TheCoreTech team: {names}.", "sources": ["/about"], "used_llm": False}
 
-    if any(k in q_lower for k in ["price", "pricing", "cost", "rate", "kitna", "charge", "budget"]):
-        services = db.query(Service).order_by(Service.sort_order).all()
+    if any(k in q_lower for k in ["price", "pricing", "cost", "rate", "charge", "budget"]):
+        services = db.query(Service).order_by(Service.sort_order, Service.id).all()
         if is_logged_in:
-            lines = [f"• {s.title}: {s.price_label} ({s.billing_cycle}, {s.delivery_time})" for s in services]
-            ans = "Here is our current starting pricing:\n" + "\n".join(lines) + "\n\nClick any service on /services for full details!"
-        else:
-            titles = ", ".join(s.title for s in services)
-            ans = (
-                f"We offer: {titles}. "
-                "To unlock full pricing & deliverables for each service, please sign in or create a free account at /login — it takes 20 seconds!"
-            )
-        return {"answer": ans, "sources": ["/services", "/login"], "used_llm": False}
+            lines = [f"- {s.title}: {s.price_label} ({s.billing_cycle}, {s.delivery_time})" for s in services]
+            return {"answer": "Current starting rates:\n" + "\n".join(lines), "sources": ["/services"], "used_llm": False}
+        titles = ", ".join(s.title for s in services)
+        return {
+            "answer": f"Services available: {titles}. Please sign in at /login to view full rates and deliverables.",
+            "sources": ["/services", "/login"],
+            "used_llm": False,
+        }
 
-    if any(k in q_lower for k in ["service", "offer", "build", "website", "ecommerce", "seo", "design"]):
-        services = db.query(Service).order_by(Service.sort_order).all()
-        lines = [f"• {s.title}: {s.tagline}" for s in services]
-        ans = "Here is everything we currently build at TheCoreTech:\n" + "\n".join(lines) + "\n\nClick any service on /services to view full pricing & deliverables."
-        return {"answer": ans, "sources": [f"/services/{s.slug}" for s in services[:3]], "used_llm": False}
+    if any(k in q_lower for k in ["service", "offer", "build", "website", "store", "seo", "design"]):
+        services = db.query(Service).order_by(Service.sort_order, Service.id).all()
+        lines = [f"- {s.title}: {s.tagline}" for s in services]
+        return {"answer": "Services at TheCoreTech:\n" + "\n".join(lines), "sources": ["/services"], "used_llm": False}
 
-    if any(k in q_lower for k in ["contact", "email", "hire", "book", "call", "reach", "start"]):
-        ans = (
-            "You can start a project directly on /contact (every brief is saved in our database and answered within 24 hours), "
-            "or email us at hello@thecoretech.in."
-        )
-        return {"answer": ans, "sources": ["/contact"], "used_llm": False}
+    if any(k in q_lower for k in ["contact", "email", "phone", "whatsapp", "call", "hire", "reach"]):
+        return {
+            "answer": f"Phone: {BRAND_PHONE}\nWhatsApp: +91 73200 73117\nEmail: {BRAND_EMAIL}\nYou can also send details using the form at /contact.",
+            "sources": ["/contact"],
+            "used_llm": False,
+        }
 
-    # General RAG answer using top matching chunk
     top = hits[0][1]
-    ans = f"Based on our {top.kind} info ({top.title}):\n{top.text}"
-    if len(hits) > 1 and hits[1][0] > 0.15:
-        ans += f"\n\nAlso relevant — {hits[1][1].title}: {hits[1][1].text[:220]}..."
-    return {"answer": ans, "sources": sources, "used_llm": False}
+    return {"answer": f"From {top.title}:\n{top.text}", "sources": sources, "used_llm": False}
