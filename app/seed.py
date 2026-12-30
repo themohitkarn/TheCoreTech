@@ -9,7 +9,7 @@ def seed_database(db: Session):
             User(
                 name="TheCoreTech Admin",
                 email="thecoretech.dev@gmail.com",
-                phone="+91 73201 17073",
+                phone="+91 73200 73117",
                 password_hash=hash_password("Admin@1234"),
                 is_admin=True,
             )
@@ -115,7 +115,7 @@ Real photos, accurate service descriptions, and working contact details build mo
 ### 3. Keep forms short
 Ask only for the details needed to respond: name, email or phone, the service required, and a short note. Save every submission in a database so no enquiry is missed.""",
                 tags="Planning,Websites",
-                image_url="/static/images/band-workspace.jpg",
+                image_url="/static/images/blog-plan.jpg",
                 published_at="December 2026",
                 views=0,
                 is_featured=True,
@@ -136,7 +136,7 @@ Templates handle clear server-rendered HTML, while FastAPI handles forms, user l
 ### Easy to extend
 When your business later needs automated follow-up emails, WhatsApp links, or an assistant backed by your own service descriptions, everything runs inside the same backend.""",
                 tags="Python,FastAPI",
-                image_url="/static/images/hero-office.jpg",
+                image_url="/static/images/blog-code.jpg",
                 published_at="December 2026",
                 views=0,
                 is_featured=True,

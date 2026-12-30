@@ -23,7 +23,7 @@ STOPWORDS = {
 }
 
 BRAND_EMAIL = os.getenv("CONTACT_EMAIL", "thecoretech.dev@gmail.com")
-BRAND_PHONE = os.getenv("CONTACT_PHONE", "+91 73201 17073")
+BRAND_PHONE = os.getenv("CONTACT_PHONE", "+91 73200 73117")
 BRAND_WHATSAPP = os.getenv("WHATSAPP_NUMBER", "917320073117")
 
 

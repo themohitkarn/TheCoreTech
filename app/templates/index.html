@@ -3,7 +3,7 @@
 
 <!-- 1. Full-screen photo hero with smooth parallax -->
 <section class="parallax-section hero-section">
-  <img src="{{ url_for('static', path='images/hero-office.jpg') }}" alt="Quiet modern office space" class="parallax-media" fetchpriority="high">
+  <img src="{{ url_for('static', path='images/hero-office.jpg') }}" alt="Modern office workspace" class="parallax-media" fetchpriority="high">
   <div class="scrim"></div>
   <div class="parallax-content">
     <div class="container hero-content">
@@ -17,7 +17,14 @@
   </div>
 </section>
 
-<!-- 2. Services with prices (plain white section) -->
+<!-- 2. Services with alternating photos (plain white section) -->
+{% set svc_photos = {
+  'web-development': 'images/service-web.jpg',
+  'ecommerce-solutions': 'images/service-store.jpg',
+  'ui-ux-design': 'images/service-design.jpg',
+  'seo-automation': 'images/service-seo.jpg',
+  'automation-seo': 'images/service-seo.jpg'
+} %}
 <section class="section" id="services">
   <div class="container">
     <div class="section-head">
@@ -28,33 +35,35 @@
       <a href="{{ url_for('services') }}" class="btn btn-outline-dark btn-sm">All services</a>
     </div>
 
-    <div class="editorial-list">
+    <div class="service-split-list">
       {% for s in services %}
-      <div class="service-row">
-        <div>
-          <h3>{{ s.title }}</h3>
-          <p>{{ s.tagline }}</p>
-        </div>
-        <div class="service-time">{{ s.delivery_time }}</div>
-        <div class="service-price">
-          {% if current_user %}
-            {{ s.price_label }}
+      {% set img_path = svc_photos.get(s.slug, '') %}
+      <article class="service-split {% if loop.index is even %}reverse{% endif %}">
+        <div class="service-media photo-reveal">
+          {% if img_path %}
+          <img src="{{ url_for('static', path=img_path) }}" alt="{{ s.title }} workspace illustration" loading="lazy">
           {% else %}
-            Sign in for rate
+          <div style="display:grid;place-items:center;height:100%;color:var(--grey-500);font-size:0.95rem;">{{ s.title }}</div>
           {% endif %}
         </div>
-        <div>
+        <div class="service-copy">
+          <h3>{{ s.title }}</h3>
+          <p>{{ s.tagline }}</p>
+          <div class="service-meta-row">
+            <span class="service-time">{{ s.delivery_time }}</span>
+            <span class="service-price">{% if current_user %}{{ s.price_label }}{% else %}Sign in for rate{% endif %}</span>
+          </div>
           <a href="{{ url_for('service_detail', slug=s.slug) }}" class="btn btn-sm">
             {% if current_user %}View details{% else %}Login to view{% endif %}
           </a>
         </div>
-      </div>
+      </article>
       {% endfor %}
     </div>
   </div>
 </section>
 
-<!-- 3. Full-width photo section (local business atmosphere, not presented as our team or work) -->
+<!-- 3. Full-width photo section (atmosphere only) -->
 <section class="parallax-section photo-band">
   <img src="{{ url_for('static', path='images/band-local-business.jpg') }}" alt="Local business counter during daily operations" class="parallax-media" loading="lazy">
   <div class="scrim scrim-strong"></div>
@@ -71,7 +80,7 @@
     <div class="section-head">
       <div>
         <h2>Work</h2>
-        <p>Project case studies and real client screenshots will be published here as they are approved for sharing.</p>
+        <p>Real project case studies and client screenshots will be published here once approved for sharing.</p>
       </div>
       <a href="{{ url_for('portfolio') }}" class="btn btn-outline-dark btn-sm">Open work page</a>
     </div>
@@ -96,7 +105,7 @@
   </div>
 </section>
 
-<!-- 5. How we work (plain white / grey band) -->
+<!-- 5. How we work (one unique photo for each of the three steps) -->
 <section class="section section-grey" id="how-we-work">
   <div class="container">
     <div class="section-head">
@@ -104,29 +113,41 @@
         <h2>How we work</h2>
         <p>Three practical steps from your first enquiry to launch.</p>
       </div>
+      <a href="{{ url_for('how_we_work') }}" class="btn btn-outline-dark btn-sm">Read full process</a>
     </div>
 
-    <div class="process-grid">
-      <div class="process-col">
+    <div class="step-photo-grid">
+      <article class="step-photo-card">
+        <div class="step-media photo-reveal">
+          <img src="{{ url_for('static', path='images/step-brief.jpg') }}" alt="Planning notes and discussion desk" loading="lazy">
+        </div>
         <div class="process-label">Step one</div>
         <h3>Brief and scope</h3>
         <p>Share what your business offers, the pages you need, and your timeline. We reply with a clear written scope.</p>
-      </div>
-      <div class="process-col">
+      </article>
+
+      <article class="step-photo-card">
+        <div class="step-media photo-reveal">
+          <img src="{{ url_for('static', path='images/step-build.jpg') }}" alt="Code editor on laptop screen" loading="lazy">
+        </div>
         <div class="process-label">Step two</div>
         <h3>Design and build</h3>
         <p>We structure the layout for mobile and desktop first, then build the backend, forms, and database cleanly.</p>
-      </div>
-      <div class="process-col">
+      </article>
+
+      <article class="step-photo-card">
+        <div class="step-media photo-reveal">
+          <img src="{{ url_for('static', path='images/step-launch.jpg') }}" alt="Final review before website launch" loading="lazy">
+        </div>
         <div class="process-label">Step three</div>
         <h3>Review and launch</h3>
-        <p>After your review, we deploy the website, verify contact enquiries and links, and hand over the source code.</p>
-      </div>
+        <p>After your review, we deploy the website, verify enquiries and links, and hand over the source code.</p>
+      </article>
     </div>
   </div>
 </section>
 
-<!-- 6. Team (plain white section — EXACT names only, no invented roles/bios/photos) -->
+<!-- 6. Team (exact names only, zero stock portraits) -->
 <section class="section" id="team">
   <div class="container">
     <div class="section-head">
@@ -145,17 +166,17 @@
   </div>
 </section>
 
-<!-- 7. Contact (full-width photo section with dark overlay) -->
+<!-- 7. Contact (full-width photo band) -->
 <section class="parallax-section photo-band" id="contact">
-  <img src="{{ url_for('static', path='images/band-workspace.jpg') }}" alt="Meeting room workspace" class="parallax-media" loading="lazy">
+  <img src="{{ url_for('static', path='images/band-workspace.jpg') }}" alt="Calm workspace room" class="parallax-media" loading="lazy">
   <div class="scrim scrim-strong"></div>
   <div class="parallax-content">
     <div class="container">
       <h2 class="band-quote">Speak with us about your next website.</h2>
-      <p class="band-sub">Phone: {{ brand_phone }} | Email: {{ brand_email }}</p>
+      <p class="band-sub">Phone and WhatsApp: {{ brand_phone }} | Email: {{ brand_email }}</p>
       <div class="hero-actions" style="margin-top:28px;">
         <a href="https://wa.me/{{ whatsapp_number }}?text=Hello%20TheCoreTech%2C%20I%20would%20like%20to%20discuss%20a%20website." target="_blank" rel="noopener" class="btn">Message on WhatsApp</a>
-        <a href="{{ url_for('contact') }}" class="btn btn-outline-light">Send an enquiry</a>
+        <a href="tel:{{ brand_phone_href }}" class="btn btn-outline-light">Call {{ brand_phone }}</a>
       </div>
     </div>
   </div>

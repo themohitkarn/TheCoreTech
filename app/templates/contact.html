@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
 
-<section class="page-header">
-  <div class="container">
-    <h1>Contact</h1>
-    <p>Send us your project details below. Every enquiry is saved and routed to {{ brand_email }}.</p>
+<section class="parallax-section page-banner">
+  <img src="{{ url_for('static', path='images/banner-contact.jpg') }}" alt="Two professionals discussing a project" class="parallax-media" fetchpriority="high">
+  <div class="scrim scrim-strong"></div>
+  <div class="parallax-content">
+    <div class="container">
+      <h1>Contact</h1>
+      <p>Send us your project details below. Every enquiry is saved and routed to {{ brand_email }}.</p>
+    </div>
   </div>
 </section>
 
@@ -73,7 +77,7 @@
       </div>
       <div class="panel panel-grey">
         <div style="font-size:0.88rem;color:var(--grey-500);">WhatsApp</div>
-        <div style="font-size:1.05rem;font-weight:600;margin:4px 0 12px;">+91 73200 73117</div>
+        <div style="font-size:1.05rem;font-weight:600;margin:4px 0 12px;">{{ brand_phone }}</div>
         <a href="https://wa.me/{{ whatsapp_number }}?text=Hello%20TheCoreTech%2C%20I%20would%20like%20to%20discuss%20a%20project." target="_blank" rel="noopener" class="btn btn-sm">Message on WhatsApp</a>
       </div>
       <div class="panel panel-grey">

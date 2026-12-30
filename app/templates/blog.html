@@ -1,16 +1,20 @@
 {% extends "base.html" %}
 {% block content %}
 
-<section class="page-header">
-  <div class="container">
-    <h1>Blog</h1>
-    <p>Practical notes on planning, building, and maintaining business websites.</p>
-    <form action="{{ url_for('blog') }}" method="get" style="display:flex;gap:8px;max-width:480px;margin-top:20px;flex-wrap:wrap;">
-      <label for="blog-search" class="skip-link">Search articles</label>
-      <input class="input" id="blog-search" type="search" name="q" value="{{ search_term }}" placeholder="Search articles" style="flex:1;min-width:200px;">
-      {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
-      <button class="btn btn-sm" type="submit">Search</button>
-    </form>
+<section class="parallax-section page-banner">
+  <img src="{{ url_for('static', path='images/banner-blog.jpg') }}" alt="Writing notes on paper" class="parallax-media" fetchpriority="high">
+  <div class="scrim scrim-strong"></div>
+  <div class="parallax-content">
+    <div class="container">
+      <h1>Blog</h1>
+      <p>Practical notes on planning, building, and maintaining business websites.</p>
+      <form action="{{ url_for('blog') }}" method="get" style="display:flex;gap:8px;max-width:480px;margin-top:20px;flex-wrap:wrap;">
+        <label for="blog-search" class="skip-link">Search articles</label>
+        <input class="input" id="blog-search" type="search" name="q" value="{{ search_term }}" placeholder="Search articles" style="flex:1;min-width:200px;">
+        {% if active_category %}<input type="hidden" name="category" value="{{ active_category }}">{% endif %}
+        <button class="btn btn-sm" type="submit">Search</button>
+      </form>
+    </div>
   </div>
 </section>
 

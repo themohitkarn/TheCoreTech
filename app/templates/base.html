@@ -9,11 +9,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+  <script>document.documentElement.classList.add('js-ready');</script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <header class="site-header {% if active_page != 'home' %}solid{% endif %}" id="siteHeader" data-transparent-hero="{% if active_page == 'home' %}true{% else %}false{% endif %}">
+  {% set banner_pages = ['home', 'services', 'portfolio', 'how_we_work', 'about', 'blog', 'contact'] %}
+  {% set has_banner = active_page in banner_pages %}
+  <header class="site-header {% if not has_banner %}solid{% endif %}" id="siteHeader" data-transparent-hero="{% if has_banner %}true{% else %}false{% endif %}">
     <div class="container nav-inner">
       <a class="brand" href="{{ url_for('home') }}">{{ brand_name }}</a>
 
@@ -21,7 +24,7 @@
         <ul class="nav-links" id="navLinks">
           <li><a href="{{ url_for('services') }}" class="{% if active_page == 'services' %}active{% endif %}">Services</a></li>
           <li><a href="{{ url_for('portfolio') }}" class="{% if active_page == 'portfolio' %}active{% endif %}">Work</a></li>
-          <li><a href="{{ url_for('home') }}#how-we-work">How we work</a></li>
+          <li><a href="{{ url_for('how_we_work') }}" class="{% if active_page == 'how_we_work' %}active{% endif %}">How we work</a></li>
           <li><a href="{{ url_for('about') }}" class="{% if active_page == 'about' %}active{% endif %}">Team</a></li>
           <li><a href="{{ url_for('blog') }}" class="{% if active_page == 'blog' %}active{% endif %}">Blog</a></li>
           <li><a href="{{ url_for('contact') }}" class="{% if active_page == 'contact' %}active{% endif %}">Contact</a></li>
@@ -31,7 +34,7 @@
       <div class="nav-actions">
         {% if current_user %}
           {% if current_user.is_admin %}
-            <a href="{{ url_for('admin') }}" class="btn btn-sm btn-outline-light nav-hide-mobile" style="{% if active_page != 'home' %}color:var(--black);border-color:var(--black);{% endif %}">Admin</a>
+            <a href="{{ url_for('admin') }}" class="nav-hide-mobile" style="font-size:0.94rem;font-weight:500;">Admin</a>
           {% endif %}
           <a href="{{ url_for('logout') }}" class="nav-hide-mobile" style="font-size:0.94rem;font-weight:500;">Logout</a>
         {% else %}

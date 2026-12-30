@@ -98,8 +98,8 @@ def render_page(
         "year": datetime.now().year,
         "brand_name": "TheCoreTech",
         "brand_email": os.getenv("CONTACT_EMAIL", "thecoretech.dev@gmail.com"),
-        "brand_phone": os.getenv("CONTACT_PHONE", "+91 73201 17073"),
-        "brand_phone_href": "+917320117073",
+        "brand_phone": os.getenv("CONTACT_PHONE", "+91 73200 73117"),
+        "brand_phone_href": "+917320073117",
         "whatsapp_number": os.getenv("WHATSAPP_NUMBER", "917320073117").strip(),
         "current_user": current_user,
     }
@@ -180,6 +180,20 @@ def home_page(request: Request, db: Session = Depends(get_db)):
             "services": services,
             "projects": projects,
             "team": team,
+        },
+        db=db,
+    )
+
+
+@app.get("/how-we-work", response_class=HTMLResponse, name="how_we_work")
+def how_we_work_page(request: Request, db: Session = Depends(get_db)):
+    return render_page(
+        request,
+        "how_we_work.html",
+        {
+            "active_page": "how_we_work",
+            "page_title": "How we work - TheCoreTech",
+            "page_description": "Three straightforward steps from your first enquiry to launch.",
         },
         db=db,
     )

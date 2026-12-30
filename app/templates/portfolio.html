@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
 
-<section class="page-header">
-  <div class="container">
-    <h1>Work</h1>
-    <p>Real client projects will be listed here once approved for publication.</p>
+<section class="parallax-section page-banner">
+  <img src="{{ url_for('static', path='images/banner-work.jpg') }}" alt="Architectural office interior" class="parallax-media" fetchpriority="high">
+  <div class="scrim scrim-strong"></div>
+  <div class="parallax-content">
+    <div class="container">
+      <h1>Work</h1>
+      <p>Real client projects will be listed here once approved for publication.</p>
+    </div>
   </div>
 </section>
 

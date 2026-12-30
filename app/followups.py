@@ -19,7 +19,7 @@ def schedule_followup(db: Session, user: User, service_interest: str = "our serv
     message = (
         f"Hello {user.name}, thank you for signing in at TheCoreTech. "
         f"You were viewing {service_interest}. If you have any questions about scope or rates, "
-        f"reply to this email or contact us at {ALERT_EMAIL} or +91 73201 17073."
+        f"reply to this email or contact us at {ALERT_EMAIL} or +91 73200 73117."
     )
     fu = FollowUp(
         user_id=user.id,

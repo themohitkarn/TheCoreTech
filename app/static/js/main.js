@@ -62,6 +62,25 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("resize", updateParallax, { passive: true });
   }
 
+  // 3b. Gentle one-time scroll reveal with slight zoom-out for service & step photos
+  const revealEls = Array.from(document.querySelectorAll(".photo-reveal"));
+  if (!reducedMotion && "IntersectionObserver" in window && revealEls.length) {
+    const ro = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            ro.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+    );
+    revealEls.forEach((el) => ro.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add("is-visible"));
+  }
+
   // 4. Contact form -> FastAPI POST /api/contact
   const contactForm = document.getElementById("contactForm");
   if (contactForm) {
